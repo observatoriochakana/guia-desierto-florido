@@ -156,7 +156,7 @@ function getSpeciesPhoto(sp) {
   if (photoMap[sp.photoKey]) return photoMap[sp.photoKey];
   const comKey = normalizeKey(sp.com.split(',')[0]);
   if (photoMap[comKey]) return photoMap[comKey];
-  return `./fotos/${encodeURIComponent(sp.sci)}.jpg`;
+  return `./fotos/${encodeURIComponent(sp.sci)}.JPG`;
 }
 
 function populateFilters() {
@@ -214,7 +214,8 @@ function renderCatalog() {
     return `
       <div class="card" onclick="openSpecies('${s.id}')">
         <div class="card-img-wrap">
-          <img class="card-img" src="${imgSrc}" onerror="this.src='https://placehold.co{encodeURIComponent(s.com)}'" />
+          <img class="card-img" src="${imgSrc}" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.src.replace('.JPG','.jpg');}else{this.src='https://placehold.co';}"
+ />
           <span class="card-badge">${s.cat}</span>
           ${locked ? '<div class="card-lock">🔒 Ficha Premium<br><small>Haz clic para desbloquear</small></div>' : ''}
         </div>
@@ -233,7 +234,7 @@ function openSpecies(id) {
   if (!isUnlocked && !s.free) { openModal('modalClave'); return; }
   const inBook = notebookIds.includes(s.id);
   document.getElementById('detalleContent').innerHTML = `
-    <img src="${getSpeciesPhoto(s)}" onerror="this.src='https://placehold.co{encodeURIComponent(s.com)}'" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin-bottom:14px;" />
+    <img src="${getSpeciesPhoto(s)}" onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.src.replace('.JPG','.jpg');}" style="width:100%;max-height:440px;object-fit:contain;background:#120b08;border-radius:12px;margin-bottom:14px;" />
     <h2 class="modal-title">${s.com}</h2>
     <p style="font-style:italic;color:#f4a261;margin-bottom:10px;">${s.sci} • ${s.fam}</p>
     <p style="font-size:13px;color:#b8a398;margin-bottom:12px;"><b>Categoría:</b> ${s.cat} (${s.subs.join(', ')}) | <b>Estado:</b> ${s.est}</p>
