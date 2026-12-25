@@ -1,19 +1,32 @@
 const DB_NAME = 'DesiertoFloridoDB';
-const DB_VERSION = 1;
-let db = null;
-let speciesList = [];
-let photoMap = {};
-let sightingsList = [];
-let notebookIds = JSON.parse(localStorage.getItem('df_notebook') || '[]');
-let isUnlocked = localStorage.getItem('df_unlocked') === 'true';
-let activeCategory = 'Todas';
-let activeSubcategory = 'Todas';
-
-const VALID_KEYS = ['CHAKANA2026', 'DESIERTOFLORIDO', 'ELQUI2026', 'ATACAMA'];
+const DB_VERSION = 2;
+let db = null, speciesList = [], filteredList = [], photoMap = {}, sightingsList = [];
+let notebookData = JSON.parse(localStorage.getItem('df_notebook_v2') || '{}');
+let compareIds = [], activeCategory = 'Todas', activeSubcategory = 'Todas', activeColor = 'Todos';
 const ADMIN_PASS = 'chakana2026';
 
-const DEFAULT_SPECIES = [
-  { sci: "Adesmia microphylla", com: "Palhuén", fam: "Fabaceae", rawCat: "Arbusto nativo / Endémica", est: "Preocupación menor (LC)", desc: "Arbusto espinoso con pequeñas hojas compuestas y flores de color amarillo brillante con líneas rojizas.", free: true },
+const FLOWER_COLORS = [
+  { name: 'Amarillo', hex: '#facc15' },
+  { name: 'Magenta / Rosado', hex: '#ec4899' },
+  { name: 'Azul / Celeste / Violeta', hex: '#3b82f6' },
+  { name: 'Blanco', hex: '#f8fafc' },
+  { name: 'Rojo / Naranjo', hex: '#ef4444' }
+];
+
+const BOTANICAL_GLOSSARY = {
+  'geófita': 'Planta que sobrevive bajo tierra mediante bulbos, rizomas o tubérculos durante los años secos.',
+  'papilionáceas': 'Flores con forma similar a una mariposa, típicas de las leguminosas (Fabaceae).',
+  'brácteas': 'Hojas modificadas que rodean y protegen a las flores o capítulos florales.',
+  'pubescente': 'Superficie cubierta de pelos finos y suaves que reducen la pérdida de agua.',
+  'xerófito': 'Planta adaptada para sobrevivir en ambientes de extrema sequedad.',
+  'arrosetada': 'Hojas dispuestas en círculo a ras de suelo formando una roseta protectora.',
+  'dioico': 'Especie con flores masculinas y femeninas en individuos separados.',
+  'alóctona': 'Especie introducida desde otra región fuera de su hábitat natural.'
+};
+
+const DEFAULT_SPECIES = [];
+DEFAULT_SPECIES.push(
+  { sci: "Adesmia microphylla", com: "Palhuén", fam: "Fabaceae", rawCat: "Arbusto nativo / Endémica", est: "Preocupación menor (LC)", desc: "Arbusto espinoso con pequeñas hojas compuestas y flores de color amarillo brillante con líneas rojizas." },
   { sci: "Tetragonia implexicoma", com: "Espinaca de la costa, Pocoy", fam: "Aizoaceae", rawCat: "Hierba / Arbusto rastrero", est: "No clasificado / Nativa", desc: "Planta rastrera o trepadora suculenta, común en dunas y playas, con hojas carnosas y pequeños frutos rojizos." },
   { sci: "Tetragonia marítima", com: "Espinaca marina, Cacho de cabra", fam: "Aizoaceae", rawCat: "Hierba suculenta rastrera", est: "No clasificado / Endémica", desc: "Planta suculenta postrada con hojas carnosas, adaptada a la salinidad costera extrema del norte chileno." },
   { sci: "Tetragonia macrocarpa", com: "Tetragonia de fruto grande", fam: "Aizoaceae", rawCat: "Hierba suculenta perenne", est: "No clasificado / Endémica", desc: "Planta rastrera de ambientes costeros áridos, caracterizada por sus frutos angulosos de mayor tamaño." },
@@ -22,12 +35,14 @@ const DEFAULT_SPECIES = [
   { sci: "Erodium cicutarium", com: "Alfilerillo, Geranio silvestre", fam: "Geraniaceae", rawCat: "Hierba anual introducida", est: "No aplica (Introducida/Invasora)", desc: "Hierba rastrera muy común, con hojas divididas y flores rosadas o purpúreas, cuyos frutos asemejan alfileres." },
   { sci: "Balsamocarpon brevifolium", com: "Algarrobilla", fam: "Fabaceae", rawCat: "Arbusto endémico", est: "Vulnerable (VU)", desc: "Arbusto leñoso intrincado con llamativas flores amarillas; sus frutos ricos en taninos fueron históricamente sobreexplotados." },
   { sci: "Balbisia peduncularis", com: "Amancay, Flor de San Juan", fam: "Vivianiaceae / Ledocarpaceae", rawCat: "Arbusto endémico", est: "Preocupación menor (LC)", desc: "Arbusto de ramas delgadas que produce una de las floraciones amarillas más masivas y copiosas del desierto costero." },
-  { sci: "Phycella bagnoldii", com: "Añañuca amarilla", fam: "Amaryllidaceae", rawCat: "Hierba bulbosa endémica", est: "Vulnerable (VU)", desc: "Planta geófita espectacular con flores tubulares de color amarillo intenso o anaranjado que brotan tras las lluvias.", free: true },
+  { sci: "Phycella bagnoldii", com: "Añañuca amarilla", fam: "Amaryllidaceae", rawCat: "Hierba bulbosa endémica", est: "Vulnerable (VU)", desc: "Planta geófita espectacular con flores tubulares de color amarillo intenso o anaranjado que brotan tras las lluvias." },
   { sci: "Rhodophiala ananuca", com: "Añañuca blanca de Atacama", fam: "Amaryllidaceae", rawCat: "Hierba bulbosa endémica", est: "En Peligro (EN)", desc: "Bulbosa endémica muy localizada en las dunas costeras de Atacama, con hermosas flores de color blanco a rosado pálido." },
   { sci: "Rhodophiala phycelloides", com: "Añañuca de fuego, Cacho de cabra", fam: "Amaryllidaceae", rawCat: "Hierba bulbosa endémica", est: "Vulnerable (VU)", desc: "Geófita provista de un bulbo profundo que genera un tallo con flores tubulares de color rojo escarlata intenso." },
   { sci: "Rhodophiala rhodolirion", com: "Lirio de cordillera / Lirio de los Andes", fam: "Amaryllidaceae", rawCat: "Hierba bulbosa nativa", est: "Preocupación menor (LC)", desc: "Planta bulbosa con flores grandes en forma de trompeta, blancas con vetas rosadas o purpúreas, típica de zonas altas." },
   { sci: "Leucheria cerberoana", com: "Leucheria del desierto", fam: "Asteraceae", rawCat: "Hierba anual endémica", est: "No clasificado", desc: "Pequeña hierba anual con capítulos florales de color blanco a rosado, que forma densas alfombras durante el fenómeno." },
-  { sci: "Polyachyrus poeppigii", com: "Core-core, Polyachyrus", fam: "Asteraceae", rawCat: "Hierba perenne endémica", est: "No clasificado", desc: "Hierba con hojas pinadas y cabezuelas florales globosas de color púrpura o magenta muy características." },
+  { sci: "Polyachyrus poeppigii", com: "Core-core, Polyachyrus", fam: "Asteraceae", rawCat: "Hierba perenne endémica", est: "No clasificado", desc: "Hierba con hojas pinadas y cabezuelas florales globosas de color púrpura o magenta muy características." }
+);
+DEFAULT_SPECIES.push(
   { sci: "Cordia decandra", com: "Carbonillo, Carbón", fam: "Boraginaceae", rawCat: "Arbusto endémico", est: "Vulnerable (VU)", desc: "Arbusto leñoso de follaje verde oscuro y corteza negra; sus flores blancas, grandes y abundantes crean un fuerte contraste ornamental." },
   { sci: "Zephyra compacta", com: "Celestina de Atacama", fam: "Tecophilaeaceae", rawCat: "Hierba bulbosa endémica", est: "Vulnerable (VU)", desc: "Pequeña hierba geófita que emerge en llanos arenosos áridos presentando inflorescencias compactas de flores blancas con tonos celestes." },
   { sci: "Bahia ambrosioides", com: "Chamiza", fam: "Asteraceae", rawCat: "Arbusto nativo", est: "Preocupación menor (LC)", desc: "Arbusto perenne resinoso, de aroma fuerte y follaje dividido, con capítulos de flores amarillas rodeadas de brácteas claras." },
@@ -43,8 +58,7 @@ const DEFAULT_SPECIES = [
   { sci: "Solanum trinominum", com: "Natri del norte", fam: "Solanaceae", rawCat: "Arbusto endémico", est: "No clasificado", desc: "Arbusto bajo con hojas partidas y flores estrelladas de color violáceo profundo con anteras amarillas prominentes." },
   { sci: "Frankenia chilensis", com: "Hierba de la plata, Sapito", fam: "Frankeniaceae", rawCat: "Subarbusto nativo", est: "Preocupación menor (LC)", desc: "Planta postrada y formadora de cojines compactos en dunas y roqueríos costeros, con diminutas flores rosadas o blancas." },
   { sci: "Fagonia chilensis", com: "Rosa del desierto, Fagonia", fam: "Zygophyllaceae", rawCat: "Hierba perenne nativa", est: "No clasificado", desc: "Planta postrada rastrera espinosa, provista de hermosas e intensas flores solitarias de cinco pétalos rosados." }
-];
-
+);
 DEFAULT_SPECIES.push(
   { sci: "Leucocoryne purpurea", com: "Huinque, Huilli morado", fam: "Amaryllidaceae", rawCat: "Hierba bulbosa endémica", est: "Vulnerable (VU)", desc: "Geófita de gran valor ornamental con umbelas de flores de color violeta a púrpura y estaminodios amarillos intensos." },
   { sci: "Leucocoryne appendiculata", com: "Cebollín silvestre, Huilli", fam: "Amaryllidaceae", rawCat: "Hierba bulbosa endémica", est: "Vulnerable (VU)", desc: "Planta bulbosa con aroma aliáceo; sus delicadas flores son blancas o celeste pálido con apéndices internos." },
@@ -60,14 +74,14 @@ DEFAULT_SPECIES.push(
   { sci: "Krameria cistoidea", com: "Pacul", fam: "Krameriaceae", rawCat: "Arbusto endémico", est: "Preocupación menor (LC)", desc: "Arbusto grisáceo semiparásito de raíces, con notables flores de color purpúreo o violáceo." },
   { sci: "Heliotropium stenophyllum", com: "Palo negro", fam: "Heliotropiaceae", rawCat: "Arbusto endémico", est: "Preocupación menor (LC)", desc: "Arbusto resinoso de ramas erectas oscuras y hojas lineares muy delgadas; flores blancas fragantes." },
   { sci: "Cistanthe coquimbensis", com: "Pata de guanaco de Coquimbo", fam: "Montiaceae", rawCat: "Hierba perenne endémica", est: "No clasificado", desc: "Hierba suculenta de hojas basales arrosetadas carnosas y tallos florales con abundantes flores de color morado." },
-  { sci: "Cistanthe grandiflora", com: "Pata de guanaco, Doquilla", fam: "Montiaceae", rawCat: "Hierba perenne endémica", est: "Preocupación menor (LC)", desc: "Una de las plantas icónicas del desierto florido; forma extensos mantos de flores color magenta brillante.", free: true },
+  { sci: "Cistanthe grandiflora", com: "Pata de guanaco, Doquilla", fam: "Montiaceae", rawCat: "Hierba perenne endémica", est: "Preocupación menor (LC)", desc: "Una de las plantas icónicas del desierto florido; forma extensos mantos de flores color magenta brillante." }
+);
+DEFAULT_SPECIES.push(
   { sci: "Pectocarya linearis", com: "Pectocarya, Peinetilla", fam: "Boraginaceae", rawCat: "Hierba anual nativa", est: "No clasificado", desc: "Pequeña hierba anual postrada e inconspicua, caracterizada por sus frutos diminutos provistos de bordes pectinados." },
   { sci: "Acaena pinnatifida", com: "Abrojo, Cepacaballo", fam: "Rosaceae", rawCat: "Hierba perenne nativa", est: "Preocupación menor (LC)", desc: "Hierba perenne de hojas pinadas divididas y flores reunidas en densas cabezuelas globosas." },
   { sci: "Ephedra chilensis", com: "Pingo-pingo", fam: "Ephedraceae", rawCat: "Arbusto nativo", est: "Preocupación menor (LC)", desc: "Arbusto articulado de aspecto nudoso y sin hojas funcionales, con conos carnosos amarillentos o rojizos." },
   { sci: "Tristerix aphyllus", com: "Quintral del cactus", fam: "Loranthaceae", rawCat: "Planta parásita endémica", est: "Preocupación menor (LC)", desc: "Planta parásita estricta que brota directamente desde el interior de los tallos de cactus, produciendo flores rojas." },
-  { sci: "Ophryosporus triangularis", com: "Ruda indiana, Cabrilla", fam: "Asteraceae", rawCat: "Arbusto endémico", est: "No clasificado", desc: "Arbusto bajo resinoso con hojas triangulares y capítulos florales blanquecinos aromáticos." }
-);
-DEFAULT_SPECIES.push(
+  { sci: "Ophryosporus triangularis", com: "Ruda indiana, Cabrilla", fam: "Asteraceae", rawCat: "Arbusto endémico", est: "No clasificado", desc: "Arbusto bajo resinoso con hojas triangulares y capítulos florales blanquecinos aromáticos." },
   { sci: "Thymelaea tinctoria", com: "Thymelaea", fam: "Thymelaeaceae", rawCat: "Exótica accidental", est: "No aplica", desc: "Planta arbustiva de origen mediterráneo europeo, citada ocasionalmente por confusión taxonómica." },
   { sci: "Bridgesia incisifolia", com: "Rumpiato", fam: "Sapindaceae", rawCat: "Arbusto endémico", est: "Preocupación menor (LC)", desc: "Arbusto dioico con hojas profundamente incisas y frutos capsulares inflados parecidos a farolitos rosados." },
   { sci: "Chorizanthe mieresii", com: "Suelda con suelda del norte", fam: "Polygonaceae", rawCat: "Hierba perenne endémica", est: "No clasificado", desc: "Planta postrada rastrera ramificada que habita planicies arenosas costeras del norte, con inflorescencias purpúreas." },
@@ -77,18 +91,18 @@ DEFAULT_SPECIES.push(
   { sci: "Nolana crassulifolia", com: "Suspiro de hojas gruesas", fam: "Solanaceae", rawCat: "Hierba suculenta endémica", est: "No clasificado", desc: "Planta rastrera postrada con hojas cilíndricas sumamente carnosas y flores acampanadas blancas o lilas." },
   { sci: "Nolana sedifolia", com: "Suspiro de hojas de sedum", fam: "Solanaceae", rawCat: "Arbusto bajo endémico", est: "Preocupación menor (LC)", desc: "Pequeño arbusto resinoso muy ramificado e intrincado, con hojas diminutas agrupadas y flores blancas." },
   { sci: "Nolana lycioides", com: "Suspiro arbustivo", fam: "Solanaceae", rawCat: "Arbusto endémico", est: "No clasificado", desc: "Arbusto leñoso bajo con ramas blanquecinas y hermosas flores acampanadas de color azul-violáceo." },
-  { sci: "Nolana coelestis", com: "Suspiro azul, Suspiro del campo", fam: "Solanaceae", rawCat: "Subarbusto endémico", est: "Vulnerable (VU)", desc: "Destacado arbusto bajo cuyas grandes flores de un azul celeste purísimo cubren laderas completas del desierto costero.", free: true },
+  { sci: "Nolana coelestis", com: "Suspiro azul, Suspiro del campo", fam: "Solanaceae", rawCat: "Subarbusto endémico", est: "Vulnerable (VU)", desc: "Destacado arbusto bajo cuyas grandes flores de un azul celeste purísimo cubren laderas completas del desierto costero." },
   { sci: "Nolana baccata", com: "Suspiro de frutos de baya", fam: "Solanaceae", rawCat: "Hierba perenne endémica", est: "No clasificado", desc: "Planta de hábito postrado a erecto, con llamativas flores violáceas y frutos divididos en mericarpos baciformes." },
-  { sci: "Nolana paradoxa", com: "Suspiro de mar, Nolana de playa", fam: "Solanaceae", rawCat: "Hierba perenne endémica", est: "Preocupación menor (LC)", desc: "Hierba rastrera suculenta con vistosas flores acampanadas azules o moradas con garganta blanca y amarilla." },
+  { sci: "Nolana paradoxa", com: "Suspiro de mar, Nolana de playa", fam: "Solanaceae", rawCat: "Hierba perenne endémica", est: "Preocupación menor (LC)", desc: "Hierba rastrera suculenta con vistosas flores acampanadas azules o moradas con garganta blanca y amarilla." }
+);
+
+DEFAULT_SPECIES.push(
   { sci: "Nolana divaricata", com: "Suspiro ramificado", fam: "Solanaceae", rawCat: "Subarbusto endémico", est: "No clasificado", desc: "Arbusto bajo con ramas divaricadas rígidas, hojas carnosas e inflorescencias de flores blancas." },
   { sci: "Nolana filifolia", com: "Suspiro de hojas de hilo", fam: "Solanaceae", rawCat: "Subarbusto endémico", est: "No clasificado", desc: "Planta leñosa baja de ramas delgadas con hojas lineares-filiformes y pequeñas flores acampanadas lilas." },
   { sci: "Nolana acuminata", com: "Suspiro de hojas agudas", fam: "Solanaceae", rawCat: "Hierba perenne endémica", est: "No clasificado", desc: "Hierba postrada pubescente de dunas y planicies con grandes flores azules tubulares." },
   { sci: "Cryptantha filaginea", com: "Cryptantha, Tiquitique", fam: "Boraginaceae", rawCat: "Hierba anual nativa", est: "No clasificado", desc: "Pequeña planta anual muy pubescente con diminutas flores blancas agrupadas en cimas escorpioides." },
   { sci: "Argylia radiata", com: "Terciopelo, Flor del jote, Cartucho", fam: "Bignoniaceae", rawCat: "Hierba geófita nativa", est: "Preocupación menor (LC)", desc: "Geófita de enorme raíz tuberosa; produce tallos erectos con un racimo de espectaculares flores tubulares amarillas aterciopeladas." },
-  { sci: "Cryptantha gnaphalioides", com: "Tiquitique de los cerros", fam: "Boraginaceae", rawCat: "Hierba anual nativa", est: "No clasificado", desc: "Hierba anual densamente cubierta de pelos blancos sedosos, provista de inflorescencias en espiral de flores blancas." }
-);
-
-DEFAULT_SPECIES.push(
+  { sci: "Cryptantha gnaphalioides", com: "Tiquitique de los cerros", fam: "Boraginaceae", rawCat: "Hierba anual nativa", est: "No clasificado", desc: "Hierba anual densamente cubierta de pelos blancos sedosos, provista de inflorescencias en espiral de flores blancas." },
   { sci: "Solanum dimidiatum", com: "Solano introducido / Falso natri", fam: "Solanaceae", rawCat: "Hierba perenne introducida", est: "Introducida", desc: "Hierba perenne con espinas delgadas en tallos, hojas lobuladas y flores de color violeta pálido estrelladas." },
   { sci: "Portulaca oleracea", com: "Verdolaga", fam: "Portulacaceae", rawCat: "Hierba anual cosmopolita", est: "No clasificado", desc: "Hierba rastrera muy suculenta de tallos rojizos prostrados y flores amarillas pequeñas." },
   { sci: "Oxalis gigantea", com: "Churqui, Churco gigante", fam: "Oxalidaceae", rawCat: "Arbusto endémico", est: "Preocupación menor (LC)", desc: "Único Oxalis arbustivo leñoso de gran altura, cuyos tallos se cubren de hojas trifoliadas y flores amarillas tras lluvias." },
@@ -100,8 +114,23 @@ DEFAULT_SPECIES.push(
   { sci: "Eriosyce aurata", com: "Sandillón de la cordillera, Sandillón", fam: "Cactaceae", rawCat: "Cactus endémico", est: "Vulnerable (VU)", desc: "Cactus globoso masivo de lento crecimiento que puede alcanzar dimensiones imponentes, densamente espinoso." },
   { sci: "Miqueliopuntia miquelii", com: "Tunal de los llanos, Miquelito", fam: "Cactaceae", rawCat: "Cactus endémico", est: "Preocupación menor (LC)", desc: "Cactus arbustivo ramificado que forma densos matorrales espinosos en los llanos de Atacama, con flores rosadas." }
 );
+
 function normalizeKey(str) {
   return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+}
+
+function detectColorAndZone(desc, sci) {
+  const d = (desc + ' ' + sci).toLowerCase();
+  let color = 'Blanco';
+  if (d.includes('amarill') || d.includes('dorad')) color = 'Amarillo';
+  else if (d.includes('magenta') || d.includes('rosad') || d.includes('fucsia') || d.includes('púrpura') || d.includes('purpura')) color = 'Magenta / Rosado';
+  else if (d.includes('azul') || d.includes('celeste') || d.includes('violáce') || d.includes('violace') || d.includes('lila') || d.includes('morad')) color = 'Azul / Celeste / Violeta';
+  else if (d.includes('rojo') || d.includes('escarlata') || d.includes('anaranjad')) color = 'Rojo / Naranjo';
+
+  let zona = 'Llanos / Quebradas';
+  if (d.includes('duna') || d.includes('costa') || d.includes('coster') || d.includes('playa') || d.includes('litoral') || d.includes('marina')) zona = 'Costa / Dunas';
+  else if (d.includes('cordillera') || d.includes('altas') || d.includes('andes')) zona = 'Cordillera / Altura';
+  return { color, zona };
 }
 
 function classifySpecies(item, idx) {
@@ -121,20 +150,14 @@ function classifySpecies(item, idx) {
   if (raw.includes('introducid') || raw.includes('exótica')) subs.push('Introducida');
   if (subs.length === 0) subs.push('General');
 
+  const auto = detectColorAndZone(item.desc || '', item.sci || '');
   return {
-    id: item.id || ('sp_' + idx),
-    sci: item.sci || '',
-    com: item.com || '',
-    fam: item.fam || 'Sin familia',
-    cat: item.cat || cat,
-    subs: item.subs || subs,
-    est: item.est || 'No clasificado',
-    desc: item.desc || '',
-    free: Boolean(item.free),
+    id: item.id || ('sp_' + idx), sci: item.sci || '', com: item.com || '', fam: item.fam || 'Sin familia',
+    cat: item.cat || cat, subs: item.subs || subs, color: item.color || auto.color,
+    zona: item.zona || auto.zona, est: item.est || 'No clasificado', desc: item.desc || '',
     photoKey: item.photoKey || normalizeKey(item.sci)
   };
 }
-
 function openDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -164,11 +187,8 @@ function dbPut(store, obj) {
     tx.oncomplete = () => resolve();
   });
 }
-
 async function initApp() {
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   updateOnlineStatus();
   window.addEventListener('online', updateOnlineStatus);
   window.addEventListener('offline', updateOnlineStatus);
@@ -179,303 +199,227 @@ async function initApp() {
 
   const savedPhotos = await dbGetAll('photos');
   savedPhotos.forEach((p) => { photoMap[p.key] = p.dataUrl; });
-
   sightingsList = await dbGetAll('sightings');
+
+  renderColorDots();
   populateFilters();
   renderCatalog();
   renderSightings();
   renderNotebook();
+  renderGlossary();
 }
 
 function updateOnlineStatus() {
-  const badge = document.getElementById('offlineBadge');
-  if (!badge) return;
-  const online = navigator.onLine;
-  badge.textContent = online ? '● En línea' : '● Modo Offline';
-  badge.className = 'status-pill ' + (online ? 'online' : 'offline');
+  const b = document.getElementById('offlineBadge');
+  if (!b) return;
+  b.textContent = navigator.onLine ? '● En línea' : '● Modo Offline';
+  b.className = 'status-pill ' + (navigator.onLine ? 'online' : 'offline');
 }
 
 function getSpeciesPhoto(sp) {
   if (photoMap[sp.photoKey]) return photoMap[sp.photoKey];
   const comKey = normalizeKey(sp.com.split(',')[0]);
   if (photoMap[comKey]) return photoMap[comKey];
-  const cleanFile = sp.sci
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/var\.\s+([A-Z])/g, (_, l) => 'var. ' + l.toLowerCase());
-  return `./fotos/${encodeURIComponent(cleanFile)}.JPG`;
+  const clean = sp.sci.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/var\.\s+([A-Z])/g, (_, l) => 'var. ' + l.toLowerCase());
+  return `./fotos/${encodeURIComponent(clean)}.JPG`;
 }
 
+function renderColorDots() {
+  const el = document.getElementById('colorPills');
+  el.innerHTML = `<button class="color-dot all-colors ${activeColor === 'Todos' ? 'active' : ''}" onclick="setColor('Todos')">Todos</button>` +
+    FLOWER_COLORS.map((c) => `<button class="color-dot ${activeColor === c.name ? 'active' : ''}" style="background:${c.hex}" title="${c.name}" onclick="setColor('${c.name}')"></button>`).join('');
+}
+
+function setColor(c) { activeColor = c; renderColorDots(); renderCatalog(); }
+function setCategory(c) { activeCategory = c; activeSubcategory = 'Todas'; populateFilters(); renderCatalog(); }
+function setSubcategory(s) { activeSubcategory = s; populateFilters(); renderCatalog(); }
 function populateFilters() {
   const cats = ['Todas', ...new Set(speciesList.map((s) => s.cat))];
   document.getElementById('categoryPills').innerHTML = cats.map((c) =>
-    `<button class="pill ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`
-  ).join('');
+    `<button class="pill ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`).join('');
 
-  const filteredByCat = activeCategory === 'Todas' ? speciesList : speciesList.filter((s) => s.cat === activeCategory);
-  const subs = ['Todas', ...new Set(filteredByCat.flatMap((s) => s.subs))];
+  const byCat = activeCategory === 'Todas' ? speciesList : speciesList.filter((s) => s.cat === activeCategory);
+  const subs = ['Todas', ...new Set(byCat.flatMap((s) => s.subs))];
   document.getElementById('subcategoryPills').innerHTML = subs.map((sub) =>
-    `<button class="pill ${sub === activeSubcategory ? 'active' : ''}" onclick="setSubcategory('${sub}')">${sub}</button>`
-  ).join('');
+    `<button class="pill ${sub === activeSubcategory ? 'active' : ''}" onclick="setSubcategory('${sub}')">${sub}</button>`).join('');
 
-  const famSelect = document.getElementById('filterFamilia');
-  const currentFam = famSelect.value;
-  const fams = [...new Set(speciesList.map((s) => s.fam))].sort();
-  famSelect.innerHTML = '<option value="">Todas las familias</option>' +
-    fams.map((f) => `<option value="${f}">${f}</option>`).join('');
-  famSelect.value = currentFam;
-}
-
-function setCategory(cat) {
-  activeCategory = cat;
-  activeSubcategory = 'Todas';
-  populateFilters();
-  renderCatalog();
-}
-
-function setSubcategory(sub) {
-  activeSubcategory = sub;
-  populateFilters();
-  renderCatalog();
+  const famSel = document.getElementById('filterFamilia'), cur = famSel.value;
+  famSel.innerHTML = '<option value="">Todas las familias</option>' +
+    [...new Set(speciesList.map((s) => s.fam))].sort().map((f) => `<option value="${f}">${f}</option>`).join('');
+  famSel.value = cur;
 }
 
 function renderCatalog() {
   const q = normalizeKey(document.getElementById('searchInput').value);
   const fam = document.getElementById('filterFamilia').value;
   const est = document.getElementById('filterEstado').value;
+  const zona = document.getElementById('filterZona').value;
+  const onlyThreat = document.getElementById('filterThreat').checked;
 
-  const list = speciesList.filter((s) => {
+  filteredList = speciesList.filter((s) => {
     if (activeCategory !== 'Todas' && s.cat !== activeCategory) return false;
     if (activeSubcategory !== 'Todas' && !s.subs.includes(activeSubcategory)) return false;
+    if (activeColor !== 'Todos' && s.color !== activeColor) return false;
+    if (zona && s.zona !== zona) return false;
     if (fam && s.fam !== fam) return false;
     if (est && !s.est.toLowerCase().includes(est.toLowerCase())) return false;
-    if (q && !normalizeKey(s.com + s.sci + s.desc).includes(q)) return false;
+    if (onlyThreat && !s.est.includes('(EN)') && !s.est.includes('(VU)')) return false;
+    if (q && !normalizeKey(s.com + s.sci + s.desc + s.zona).includes(q)) return false;
     return true;
   });
 
-  document.getElementById('catalogCount').textContent = `${list.length} especies mostradas (${isUnlocked ? 'Guía Completa Activa' : 'Modo Vista Previa'})`;
-  document.getElementById('speciesGrid').innerHTML = list.map((s) => {
-    const locked = !isUnlocked && !s.free;
-    const imgSrc = getSpeciesPhoto(s);
-    const inBook = notebookIds.includes(s.id);
-    return `
-      <div class="card" onclick="openSpecies('${s.id}')">
-        <div class="card-img-wrap">
-          <img class="card-img" loading="lazy" decoding="async" src="${imgSrc}" onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.src.replace('.JPG','.jpg');}" />
- />
-          <span class="card-badge">${s.cat}</span>
-          ${locked ? '<div class="card-lock">🔒 Ficha Premium<br><small>Haz clic para desbloquear</small></div>' : ''}
-        </div>
-        <div class="card-body">
-          <div class="card-title">${s.com} ${inBook ? '✅' : ''}</div>
-          <div class="card-sci">${s.sci}</div>
-          <div class="card-meta"><span>${s.fam}</span><span>${s.subs[0] || ''}</span></div>
-        </div>
-      </div>`;
+  document.getElementById('catalogCount').textContent = `${filteredList.length} especies mostradas`;
+  document.getElementById('speciesGrid').innerHTML = filteredList.map((s) => {
+    const inBook = Boolean(notebookData[s.id]), inComp = compareIds.includes(s.id);
+    const threatTag = s.est.includes('(EN)') ? '<span class="threat-badge threat-en">EN PELIGRO</span>' : (s.est.includes('(VU)') ? '<span class="threat-badge threat-vu">VULNERABLE</span>' : '');
+    return `<div class="card">
+      <button class="compare-check ${inComp ? 'selected' : ''}" onclick="event.stopPropagation();toggleCompare('${s.id}')">${inComp ? '✓ Comparando' : '+ Comparar'}</button>
+      <div class="card-img-wrap" onclick="openSpecies('${s.id}')">
+        <img class="card-img" loading="lazy" decoding="async" src="${getSpeciesPhoto(s)}" onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.src.replace('.JPG','.jpg');}" />
+        <span class="card-badge">${s.cat}</span>${threatTag}
+      </div>
+      <div class="card-body" onclick="openSpecies('${s.id}')">
+        <div class="card-title">${s.com} ${inBook ? '✅' : ''}</div>
+        <div class="card-sci">${s.sci}</div>
+        <div class="card-meta"><span>${s.fam}</span><span>${s.zona}</span></div>
+      </div></div>`;
   }).join('');
+}
+function highlightGlossary(text) {
+  let out = text;
+  Object.keys(BOTANICAL_GLOSSARY).forEach((term) => {
+    const rx = new RegExp(`(${term})`, 'gi');
+    out = out.replace(rx, `<span class="gloss-term" title="${BOTANICAL_GLOSSARY[term]}" onclick="alert('${term.toUpperCase()}: ${BOTANICAL_GLOSSARY[term]}')">$1</span>`);
+  });
+  return out;
 }
 
 function openSpecies(id) {
-  const s = speciesList.find((x) => x.id === id);
+  const idx = filteredList.findIndex((x) => x.id === id);
+  const s = idx >= 0 ? filteredList[idx] : speciesList.find((x) => x.id === id);
   if (!s) return;
-  if (!isUnlocked && !s.free) { openModal('modalClave'); return; }
-  const inBook = notebookIds.includes(s.id);
+  const prevId = idx > 0 ? filteredList[idx - 1].id : filteredList[filteredList.length - 1]?.id;
+  const nextId = idx >= 0 && idx < filteredList.length - 1 ? filteredList[idx + 1].id : filteredList[0]?.id;
+  const entry = notebookData[s.id];
+
   document.getElementById('detalleContent').innerHTML = `
-    <img src="${getSpeciesPhoto(s)}" onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.src.replace('.JPG','.jpg');}" style="width:100%;max-height:440px;object-fit:contain;background:#120b08;border-radius:12px;margin-bottom:14px;" />
+    <div class="detail-nav">
+      <button class="btn-panel" onclick="openSpecies('${prevId}')">◀ Anterior</button>
+      <span class="hint">Toca la foto para Zoom 🔍</span>
+      <button class="btn-panel" onclick="openSpecies('${nextId}')">Siguiente ▶</button>
+    </div>
+    <div class="detail-img-box"><img class="detail-img" onclick="this.classList.toggle('zoomed')" src="${getSpeciesPhoto(s)}" onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.src.replace('.JPG','.jpg');}" /></div>
     <h2 class="modal-title">${s.com}</h2>
-    <p style="font-style:italic;color:#f4a261;margin-bottom:10px;">${s.sci} • ${s.fam}</p>
-    <p style="font-size:13px;color:#b8a398;margin-bottom:12px;"><b>Categoría:</b> ${s.cat} (${s.subs.join(', ')}) | <b>Estado:</b> ${s.est}</p>
-    <p style="line-height:1.6;margin-bottom:16px;">${s.desc}</p>
-    <button class="btn-primary" onclick="toggleNotebook('${s.id}')">${inBook ? '✅ En tu Cuaderno de Campo' : '📓 Marcar como encontrada'}</button>
-  `;
+    <p style="font-style:italic;color:#f4a261;margin-bottom:8px;">${s.sci} • ${s.fam}</p>
+    <p class="hint" style="margin-bottom:10px;"><b>Color:</b> ${s.color} | <b>Zona:</b> ${s.zona} | <b>Estado:</b> ${s.est}</p>
+    <p style="line-height:1.6;margin-bottom:14px;">${highlightGlossary(s.desc)}</p>
+    <textarea id="noteInput" rows="2" placeholder="Escribe tus notas de terreno aquí...">${entry ? entry.note : ''}</textarea>
+    <button class="btn-primary full" onclick="toggleNotebook('${s.id}')">${entry ? '💾 Actualizar en Cuaderno (GPS Guardado)' : '📓 Registrar en Cuaderno con GPS Offline'}</button>`;
   openModal('modalDetalle');
 }
 
-function toggleNotebook(id) {
-  notebookIds = notebookIds.includes(id) ? notebookIds.filter((x) => x !== id) : [...notebookIds, id];
-  localStorage.setItem('df_notebook', JSON.stringify(notebookIds));
+function toggleCompare(id) {
+  if (compareIds.includes(id)) compareIds = compareIds.filter((x) => x !== id);
+  else if (compareIds.length < 3) compareIds.push(id);
+  else alert('Puedes comparar hasta 3 especies a la vez.');
+  document.getElementById('compareCount').textContent = compareIds.length;
   renderCatalog();
-  renderNotebook();
-  openSpecies(id);
+}
+
+function clearCompare() { compareIds = []; document.getElementById('compareCount').textContent = '0'; closeModal('modalComparador'); renderCatalog(); }
+
+function openComparator() {
+  if (compareIds.length < 2) return alert('Marca "+ Comparar" en 2 o 3 tarjetas del catálogo primero.');
+  const items = speciesList.filter((s) => compareIds.includes(s.id));
+  document.getElementById('comparatorContent').innerHTML = items.map((s) => `
+    <div class="compare-col">
+      <img src="${getSpeciesPhoto(s)}" style="width:100%;height:170px;object-fit:cover;border-radius:8px;margin-bottom:8px;" />
+      <h4>${s.com}</h4><p class="card-sci">${s.sci}</p>
+      <p class="hint" style="margin:6px 0;"><b>Familia:</b> ${s.fam}<br><b>Color:</b> ${s.color}<br><b>Zona:</b> ${s.zona}<br><b>Estado:</b> ${s.est}</p>
+      <p style="font-size:12px;line-height:1.4;">${s.desc}</p>
+    </div>`).join('');
+  openModal('modalComparador');
+}
+
+function openIdentifier() { openModal('modalIdentificador'); }
+function applyIdentifier() {
+  const c = document.getElementById('idColor').value, t = document.getElementById('idTipo').value, z = document.getElementById('idZona').value;
+  if (c) setColor(c); else setColor('Todos');
+  if (t) setCategory(t); else setCategory('Todas');
+  document.getElementById('filterZona').value = z;
+  closeModal('modalIdentificador');
+  renderCatalog();
+}
+
+function getOfflineGPS() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve('GPS no disponible');
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve(`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`),
+      () => resolve('Sin señal GPS'), { timeout: 4000 }
+    );
+  });
+}
+
+async function toggleNotebook(id) {
+  const note = (document.getElementById('noteInput')?.value || '').trim();
+  const gps = notebookData[id]?.gps || await getOfflineGPS();
+  notebookData[id] = { fecha: new Date().toLocaleDateString('es-CL'), gps, note };
+  localStorage.setItem('df_notebook_v2', JSON.stringify(notebookData));
+  renderCatalog(); renderNotebook(); openSpecies(id);
 }
 
 function renderNotebook() {
-  const found = speciesList.filter((s) => notebookIds.includes(s.id));
-  document.getElementById('notebookGrid').innerHTML = found.length
-    ? found.map((s) => `<div class="card" onclick="openSpecies('${s.id}')"><div class="card-body"><div class="card-title">✅ ${s.com}</div><div class="card-sci">${s.sci}</div></div></div>`).join('')
-    : '<p class="desc">Aún no has marcado especies encontradas en terreno.</p>';
+  const ids = Object.keys(notebookData), total = speciesList.length, pct = total ? Math.round((ids.length / total) * 100) : 0;
+  document.getElementById('notebookStats').innerHTML = `<b>Progreso de Expedición:</b> ${ids.length} de ${total} especies (${pct}%)<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+  const found = speciesList.filter((s) => notebookData[s.id]);
+  document.getElementById('notebookGrid').innerHTML = found.length ? found.map((s) => `
+    <div class="card" onclick="openSpecies('${s.id}')"><div class="card-body">
+      <div class="card-title">✅ ${s.com}</div><div class="card-sci">${s.sci}</div>
+      <p class="hint">📅 ${notebookData[s.id].fecha} • 📍 ${notebookData[s.id].gps}</p>
+      <p class="hint">${notebookData[s.id].note || 'Sin notas'}</p>
+    </div></div>`).join('') : '<p class="hint">Aún no has registrado especies en tu Cuaderno.</p>';
 }
 
-function validateKey() {
-  const val = (document.getElementById('inputClave').value || '').trim().toUpperCase();
-  if (VALID_KEYS.includes(val)) {
-    isUnlocked = true;
-    localStorage.setItem('df_unlocked', 'true');
-    closeModal('modalClave');
-    renderCatalog();
-    alert('¡Guía Desierto Florido desbloqueada al 100%!');
-  } else {
-    alert('Clave no válida. Prueba con CHAKANA2026');
-  }
+function exportNotebookExcel() {
+  const rows = speciesList.filter((s) => notebookData[s.id]).map((s) => ({
+    Especie: s.com, Cientifico: s.sci, Familia: s.fam, Fecha: notebookData[s.id].fecha, GPS: notebookData[s.id].gps, Notas: notebookData[s.id].note
+  }));
+  if (!rows.length) return alert('Tu cuaderno está vacío.');
+  const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Bitacora'); XLSX.writeFile(wb, 'Bitacora_Desierto_Florido.xlsx');
 }
 
 async function saveSighting() {
-  const especie = document.getElementById('avEspecie').value.trim();
-  const comuna = document.getElementById('avComuna').value.trim();
-  const etapa = document.getElementById('avEtapa').value;
+  const especie = document.getElementById('avEspecie').value.trim(), comuna = document.getElementById('avComuna').value.trim(), etapa = document.getElementById('avEtapa').value;
   if (!especie || !comuna) return alert('Completa especie y comuna.');
-  const file = document.getElementById('avFoto').files[0];
-  let foto = '';
-  if (file) foto = await fileToDataUrl(file);
-  const item = { id: 'av_' + Date.now(), especie, comuna, etapa, fecha: new Date().toLocaleDateString('es-CL'), foto };
-  await dbPut('sightings', item);
-  sightingsList.unshift(item);
-  closeModal('modalAvistamiento');
-  renderSightings();
+  const gps = await getOfflineGPS();
+  const item = { id: 'av_' + Date.now(), especie, comuna, etapa, gps, fecha: new Date().toLocaleDateString('es-CL') };
+  await dbPut('sightings', item); sightingsList.unshift(item); closeModal('modalAvistamiento'); renderSightings();
 }
 
 function renderSightings() {
-  document.getElementById('sightingsList').innerHTML = sightingsList.length
-    ? sightingsList.map((a) => `<div class="card"><div class="card-body"><div class="card-title">${a.especie}</div><div class="card-sci">📍 ${a.comuna} • ${a.etapa}</div><p class="hint">${a.fecha}</p></div></div>`).join('')
-    : '<p class="desc">Aún no hay avistamientos registrados. ¡Sé el primero en reportar!</p>';
+  document.getElementById('sightingsList').innerHTML = sightingsList.length ? sightingsList.map((a) =>
+    `<div class="card"><div class="card-body"><div class="card-title">${a.especie}</div><div class="card-sci">📍 ${a.comuna} (${a.gps || ''})</div><p class="hint">${a.etapa} • ${a.fecha}</p></div></div>`).join('')
+    : '<p class="hint">Aún no hay avistamientos registrados.</p>';
 }
 
-function openPanelAuth() {
-  const pass = prompt('Ingresa contraseña de Ediciones Chakana (chakana2026):');
-  if (pass === ADMIN_PASS) openModal('modalPanel');
+function renderGlossary() {
+  document.getElementById('glossaryList').innerHTML = Object.entries(BOTANICAL_GLOSSARY).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('');
 }
 
-async function handleExcelUpload(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const data = await file.arrayBuffer();
-  const wb = XLSX.read(data);
-  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-  const mapped = rows.map((r, i) => classifySpecies({
-    sci: r['Nombre Científico'] || r.NombreCientifico || '',
-    com: r['Nombre Común'] || r.NombreComun || '',
-    fam: r['Familia Botánica'] || r.Familia || '',
-    rawCat: r['Categoría'] || r.Categoria || '',
-    est: r['Estado de Conservación'] || r.Estado || '',
-    desc: r['Breve Descripción'] || r.Descripcion || '',
-    free: String(r.Gratuita || '').toLowerCase() === 'si'
-  }, i));
-  for (const sp of mapped) await dbPut('species', sp);
-  speciesList = mapped;
-  populateFilters();
-  renderCatalog();
-  document.getElementById('panelStatus').textContent = `✅ ${mapped.length} especies cargadas y guardadas offline.`;
-}
-
-async function handlePhotosUpload(e) {
-  const files = Array.from(e.target.files || []);
-  let linked = 0, created = 0;
-
-  for (const f of files) {
-    if (!f.type.startsWith('image/')) continue;
-    const rawName = f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
-    const key = normalizeKey(rawName);
-    const dataUrl = await fileToDataUrl(f);
-    await dbPut('photos', { key, dataUrl });
-    photoMap[key] = dataUrl;
-
-    const exists = speciesList.some((s) => s.photoKey === key || normalizeKey(s.com) === key);
-    if (!exists) {
-      const autoMeta = await fetchOrGuessBotanicalData(rawName);
-      const newSp = classifySpecies({
-        id: 'sp_' + Date.now() + '_' + created,
-        sci: autoMeta.sci,
-        com: autoMeta.com,
-        fam: autoMeta.fam,
-        rawCat: autoMeta.rawCat,
-        est: autoMeta.est,
-        desc: autoMeta.desc,
-        free: true,
-        photoKey: key
-      }, speciesList.length + created);
-      await dbPut('species', newSp);
-      speciesList.unshift(newSp);
-      created++;
-    } else {
-      linked++;
-    }
-  }
-
-  populateFilters();
-  renderCatalog();
-  document.getElementById('panelStatus').textContent =
-    `✅ ${linked} fotos vinculadas y ${created} especies nuevas creadas con sus filtros.`;
-}
-async function fetchOrGuessBotanicalData(name) {
-  const clean = name.charAt(0).toUpperCase() + name.slice(1);
-  let fam = 'Sin familia', desc = `Especie de flora silvestre registrada (${clean}).`, com = clean;
-
-  if (navigator.onLine) {
-    try {
-      const res = await fetch(`https://gbif.org{encodeURIComponent(clean)}`);
-      const data = await res.json();
-      if (data && data.family) fam = data.family;
-      if (data && data.vernacularName) com = data.vernacularName;
-    } catch (_) {}
-  }
-
-  const comInput = prompt(`Nueva especie detectada: "${clean}"\nNombre común:`, com) || com;
-  const famInput = prompt(`Familia botánica para ${clean}:`, fam) || fam;
-  const catInput = prompt(`Tipo y origen (ej: "Hierba anual endémica", "Arbusto nativo", "Cactus endémico"):`, 'Hierba nativa') || 'Hierba nativa';
-  const estInput = prompt(`Estado de conservación (ej: "Preocupación menor (LC)", "Vulnerable (VU)", "En Peligro (EN)"):`, 'No clasificado') || 'No clasificado';
-  const descInput = prompt(`Breve descripción de ${comInput}:`, desc) || desc;
-
-  return { sci: clean, com: comInput, fam: famInput, rawCat: catInput, est: estInput, desc: descInput };
-}
-
-function fileToDataUrl(file) {
-  return new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
-}
-
-function downloadTemplateExcel() {
-  const ws = XLSX.utils.json_to_sheet(speciesList.map((s) => ({
-    'Nombre Científico': s.sci, 'Nombre Común': s.com, 'Familia Botánica': s.fam,
-    'Categoría': s.cat, 'Estado de Conservación': s.est, 'Breve Descripción': s.desc, 'Gratuita': s.free ? 'Si' : 'No'
-  })));
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Flora');
-  XLSX.writeFile(wb, 'Plantilla_Desierto_Florido.xlsx');
-}
-
-function exportFullBackup() {
-  const blob = new Blob([JSON.stringify({ speciesList, sightingsList }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'respaldo_desierto_florido.json';
-  a.click();
-}
-
-function clearDatabase() {
-  if (!confirm('¿Restaurar base de datos original de 78 especies?')) return;
-  indexedDB.deleteDatabase(DB_NAME);
-  location.reload();
-}
-
-function switchTab(tab) {
+function toggleSunMode() { document.body.classList.toggle('sun-mode'); }
+function openPanelAuth() { if (prompt('Contraseña de Ediciones Chakana:') === ADMIN_PASS) openModal('modalPanel'); }
+function switchTab(t) {
   document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-  document.getElementById('view-' + tab).classList.add('active');
-  document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById('view-' + t).classList.add('active');
+  document.querySelector(`.nav-btn[data-tab="${t}"]`).classList.add('active');
 }
-
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-async function forceAppUpdate() {
-  if ('caches' in window) {
-    const keys = await caches.keys();
-    await Promise.all(keys.map((k) => caches.delete(k)));
-  }
-  if ('serviceWorker' in navigator) {
-    const regs = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(regs.map((r) => r.update()));
-  }
-  location.reload(true);
-}
-
+async function forceAppUpdate() { if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } location.reload(); }
+function clearDatabase() { if (confirm('¿Restaurar base de datos original?')) { indexedDB.deleteDatabase(DB_NAME); location.reload(); } }
+function exportFullBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ speciesList, sightingsList })])); a.download = 'respaldo_flora.json'; a.click(); }
+function downloadTemplateExcel() { const ws = XLSX.utils.json_to_sheet(speciesList); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Flora'); XLSX.writeFile(wb, 'Plantilla_Flora.xlsx'); }
 window.addEventListener('DOMContentLoaded', initApp);
