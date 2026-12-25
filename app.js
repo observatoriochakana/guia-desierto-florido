@@ -322,22 +322,27 @@ function openSpecies(id) {
   const found = Boolean(notebookData[s.id]);
 
   document.getElementById('detalleContent').innerHTML = `
-    <div class="detail-nav">
+    <div class="detail-nav" style="padding-right:28px;">
       <button class="btn-panel" onclick="openSpecies('${prevId}')">◀ Anterior</button>
       <span class="hint">Toca la foto para Zoom 🔍</span>
       <button class="btn-panel" onclick="openSpecies('${nextId}')">Siguiente ▶</button>
     </div>
-    <div class="detail-img-box"><img class="detail-img" onclick="this.classList.toggle('zoomed')" src="${getSpeciesPhoto(s)}" onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.src.replace('.JPG','.jpg');}" /></div>
-    <h2 class="modal-title">${s.com} ${found ? '✅' : ''}</h2>
-    <p style="font-style:italic;color:#f4a261;margin-bottom:8px;">${s.sci} • ${s.fam}</p>
-    <p class="hint" style="margin-bottom:10px;"><b>Color:</b> ${(s.colors||[]).join(', ')} | <b>Zona:</b> ${s.zona} | <b>Estado:</b> ${s.est}</p>
-    <p style="line-height:1.6;margin-bottom:16px;">${highlightGlossary(s.desc)}</p>
-    <div class="panel-actions">
-      <button class="btn-primary" onclick="openSightingFor('${s.id}')">📍 Reportar avistamiento</button>
-      <button class="btn-outline-accent" onclick="toggleFound('${s.id}')">${found ? '✅ Registrada' : '☑️ Marcar encontrada'}</button>
-      <button class="btn-panel" onclick="window.print()">🖨️ Imprimir / PDF</button>
-    </div>
-`;
+    <div class="detail-split">
+      <div class="detail-img-box"><img class="detail-img" onclick="this.classList.toggle('zoomed')" src="${getSpeciesPhoto(s)}" onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.src.replace('.JPG','.jpg');}" /></div>
+      <div class="detail-info">
+        <div>
+          <h2 class="modal-title">${s.com} ${found ? '✅' : ''}</h2>
+          <p style="font-style:italic;color:#f4a261;margin-bottom:10px;">${s.sci} • ${s.fam}</p>
+          <p class="hint" style="margin-bottom:12px;"><b>Color:</b> ${(s.colors||[]).join(', ')}<br><b>Zona:</b> ${s.zona}<br><b>Estado:</b> ${s.est}</p>
+          <p style="line-height:1.6;margin-bottom:18px;">${highlightGlossary(s.desc)}</p>
+        </div>
+        <div class="panel-actions">
+          <button class="btn-primary" onclick="openSightingFor('${s.id}')">📍 Reportar avistamiento</button>
+          <button class="btn-outline-accent" onclick="toggleFound('${s.id}')">${found ? '✅ Registrada' : '☑️ Marcar encontrada'}</button>
+          <button class="btn-panel" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        </div>
+      </div>
+    </div>`;
   openModal('modalDetalle');
 }
 
