@@ -257,7 +257,7 @@ function renderCatalog() {
     return `
       <div class="card" onclick="openSpecies('${s.id}')">
         <div class="card-img-wrap">
-          <img class="card-img" src="${imgSrc}" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.src.replace('.JPG','.jpg');}else{this.src='https://placehold.co';}"
+          <img class="card-img" loading="lazy" decoding="async" src="${imgSrc}" onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.src.replace('.JPG','.jpg');}" />
  />
           <span class="card-badge">${s.cat}</span>
           ${locked ? '<div class="card-lock">🔒 Ficha Premium<br><small>Haz clic para desbloquear</small></div>' : ''}
@@ -416,5 +416,17 @@ function switchTab(tab) {
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+async function forceAppUpdate() {
+  if ('caches' in window) {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => caches.delete(k)));
+  }
+  if ('serviceWorker' in navigator) {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map((r) => r.update()));
+  }
+  location.reload(true);
+}
 
 window.addEventListener('DOMContentLoaded', initApp);

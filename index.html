@@ -6,6 +6,8 @@
   <title>Guía Desierto Florido | Ediciones Chakana</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#1a110d" />
+    <script defer src="https://sheetjs.com"></script>
+
   <link rel="stylesheet" href="./style.css" />
   <script src="https://sheetjs.com"></script>
 </head>
@@ -23,8 +25,10 @@
     </nav>
     <div class="top-actions">
       <span id="offlineBadge" class="status-pill online">● En línea</span>
+      <button class="btn-panel" onclick="forceAppUpdate()" title="Actualizar catálogo y aplicación">🔄 Actualizar</button>
       <button class="btn-primary" onclick="openModal('modalAvistamiento')">📍 Reportar Avistamiento</button>
     </div>
+
   </header>
 
   <main class="container">
