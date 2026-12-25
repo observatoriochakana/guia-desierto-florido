@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Desierto Florido | Ediciones Chakana</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1a110d" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://sheetjs.com"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" onclick="switchTab('catalogo')">
+      <span class="brand-badge">EDICIONES CHAKANA</span>
+      <h1>Desierto Florido</h1>
+    </div>
+    <nav class="nav-links">
+      <button class="nav-btn active" data-tab="catalogo" onclick="switchTab('catalogo')">Catálogo</button>
+      <button class="nav-btn" data-tab="avistamientos" onclick="switchTab('avistamientos')">Avistamientos</button>
+      <button class="nav-btn" data-tab="cuaderno" onclick="switchTab('cuaderno')">Cuaderno</button>
+      <button class="nav-btn" data-tab="guia" onclick="switchTab('guia')">La Guía</button>
+    </nav>
+    <div class="top-actions">
+      <span id="offlineBadge" class="status-pill online">● En línea</span>
+      <button class="btn-primary" onclick="openModal('modalAvistamiento')">📍 Reportar Avistamiento</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VISTA 1: CATÁLOGO DE ESPECIES -->
+    <section id="view-catalogo" class="view active">
+      <div class="hero-header">
+        <div>
+          <h2 class="page-title">Catálogo de especies</h2>
+          <p class="subtitle">Flora silvestre del Desierto Florido, Coquimbo y Atacama</p>
+          <p class="desc">Cada ficha incluye fotografía, nombre común y científico, familia botánica, categoría, subcategoría y estado de conservación.</p>
+        </div>
+        <button id="btnClave" class="btn-outline-accent" onclick="openModal('modalClave')">🔑 Ya tengo la clave</button>
+      </div>
+
+      <div id="categoryPills" class="pills-row"></div>
+      <div id="subcategoryPills" class="pills-row sub-pills"></div>
+
+      <div class="filters-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Buscar por nombre común, científico o descripción..." oninput="renderCatalog()" />
+        <select id="filterFamilia" onchange="renderCatalog()">
+          <option value="">Todas las familias</option>
+        </select>
+        <select id="filterEstado" onchange="renderCatalog()">
+          <option value="">Todos los estados</option>
+          <option value="Preocupación menor (LC)">Preocupación menor (LC)</option>
+          <option value="Vulnerable (VU)">Vulnerable (VU)</option>
+          <option value="En peligro (EN)">En peligro (EN)</option>
+        </select>
+      </div>
+
+      <p id="catalogCount" class="count-text">Cargando especies...</p>
+      <div id="speciesGrid" class="species-grid"></div>
+    </section>
+
+    <!-- VISTA 2: MURO DE AVISTAMIENTOS -->
+    <section id="view-avistamientos" class="view">
+      <h2 class="page-title">Muro de Avistamientos</h2>
+      <p class="subtitle">Reportes en terreno de la comunidad (guardados offline y sincronizables)</p>
+      <div id="sightingsList" class="sightings-grid"></div>
+    </section>
+
+    <!-- VISTA 3: CUADERNO DE CAMPO -->
+    <section id="view-cuaderno" class="view">
+      <h2 class="page-title">Cuaderno de Campo</h2>
+      <p class="subtitle">Marca las especies que ya encontraste en terreno y guarda tus notas</p>
+      <div id="notebookGrid" class="species-grid"></div>
+    </section>
+
+    <!-- VISTA 4: SOBRE EL DESIERTO FLORIDO -->
+    <section id="view-guia" class="view">
+      <h2 class="page-title">Sobre el Desierto Florido y esta guía</h2>
+      <div class="info-grid">
+        <div class="info-text">
+          <h3>¿Qué es el Desierto Florido?</h3>
+          <p>Es el fenómeno en que el desierto de las regiones de Coquimbo y Atacama, en el norte de Chile, se cubre de flores silvestres después de los años con lluvias.</p>
+          <h3>¿Cuándo florece el desierto?</h3>
+          <p>La floración ocurre principalmente entre agosto y noviembre, con su máximo en septiembre y octubre.</p>
+          <h3>¿Qué incluye esta guía?</h3>
+          <p>Una ficha por especie con fotografía a todo color, nombre común y científico, familia botánica, categoría y estado de conservación, 100% operativa sin conexión.</p>
+        </div>
+        <div class="info-card">
+          <h4>En la aplicación encontrará</h4>
+          <ul>
+            <li>Catálogo completo de flora silvestre de Coquimbo y Atacama</li>
+            <li>Búsqueda inteligente y filtros por Categoría, Subcategoría, Familia y Estado</li>
+            <li>Muro de avistamientos con reportes en terreno</li>
+            <li>Cuaderno de campo offline para tus expediciones</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+    <footer class="footer">
+    <span>© 2026 Ediciones Chakana, Valle de Elqui, Chile</span>
+    <button class="btn-panel" onclick="openPanelAuth()">🔒 Mi panel</button>
+  </footer>
+
+  <!-- MODAL FICHA DE ESPECIE -->
+  <div id="modalDetalle" class="modal">
+    <div class="modal-box">
+      <button class="close-btn" onclick="closeModal('modalDetalle')">✕</button>
+      <div id="detalleContent"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CLAVE DE ACCESO -->
+  <div id="modalClave" class="modal">
+    <div class="modal-box small">
+      <button class="close-btn" onclick="closeModal('modalClave')">✕</button>
+      <h3 class="modal-title">Desbloquear Guía Completa</h3>
+      <p>Ingresa tu clave de acceso de Ediciones Chakana para liberar todas las fichas offline.</p>
+      <input type="text" id="inputClave" placeholder="Ej: CHAKANA2026" />
+      <button class="btn-primary full" onclick="validateKey()">Activar Guía Completa</button>
+    </div>
+  </div>
+
+  <!-- MODAL REPORTAR AVISTAMIENTO -->
+  <div id="modalAvistamiento" class="modal">
+    <div class="modal-box small">
+      <button class="close-btn" onclick="closeModal('modalAvistamiento')">✕</button>
+      <h3 class="modal-title">Reportar Avistamiento</h3>
+      <input type="text" id="avEspecie" placeholder="Nombre de la especie observada" />
+      <input type="text" id="avComuna" placeholder="Comuna o sector (ej. Freirina, Huasco, Paihuano)" />
+      <select id="avEtapa">
+        <option value="Floración máxima">Floración máxima</option>
+        <option value="Brotes iniciales">Brotes iniciales</option>
+        <option value="Declive / Semillas">Declive / Semillas</option>
+      </select>
+      <label class="file-label">📸 Foto en terreno:
+        <input type="file" id="avFoto" accept="image/*" />
+      </label>
+      <button class="btn-primary full" onclick="saveSighting()">Guardar Avistamiento</button>
+    </div>
+  </div>
+
+  <!-- MODAL MI PANEL (ADMIN: SUBIR EXCEL Y CARPETA DE FOTOS) -->
+  <div id="modalPanel" class="modal">
+    <div class="modal-box large">
+      <button class="close-btn" onclick="closeModal('modalPanel')">✕</button>
+      <h3 class="modal-title">⚙️ Mi Panel — Gestión Offline de Flora</h3>
+      <div class="panel-grid">
+        <div class="panel-card">
+          <h4>1. Subir Excel de Atributos (.xlsx / .csv)</h4>
+          <p class="hint">Columnas recomendadas: <b>NombreComun, NombreCientifico, Familia, Categoria, Subcategoria, Estado, Descripcion, Foto, Gratuita</b></p>
+          <input type="file" id="excelUploader" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" />
+          <button class="btn-outline-accent" onclick="downloadTemplateExcel()">📥 Descargar Plantilla Excel</button>
+        </div>
+        <div class="panel-card">
+          <h4>2. Subir Carpeta o Lote de Fotos</h4>
+          <p class="hint">Selecciona todas tus fotos o una carpeta completa. Se vinculan automáticamente por el nombre de archivo o nombre de especie.</p>
+          <input type="file" id="folderUploader" webkitdirectory directory multiple accept="image/*" onchange="handlePhotosUpload(event)" />
+          <input type="file" id="multiPhotoUploader" multiple accept="image/*" onchange="handlePhotosUpload(event)" style="margin-top:8px;" />
+        </div>
+      </div>
+      <div class="panel-actions">
+        <button class="btn-primary" onclick="exportFullBackup()">💾 Exportar Respaldo Completo (.json)</button>
+        <button class="btn-danger" onclick="clearDatabase()">🗑️ Limpiar Base de Datos</button>
+      </div>
+      <p id="panelStatus" class="status-msg"></p>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
