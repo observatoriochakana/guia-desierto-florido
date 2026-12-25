@@ -7,6 +7,9 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#18100c" />
   <link rel="stylesheet" href="./style.css" />
+   <link rel="stylesheet" href="https://cloudflare.com" />
+  <script defer src="https://cloudflare.com"></script>
+
   <script defer src="https://sheetjs.com"></script>
 </head>
 <body>
@@ -39,10 +42,12 @@
         </div>
 
                 <div class="hero-btns">
+          <button class="btn-primary" onclick="openCameraScanner()">📷 Escáner Cámara</button>
           <button class="btn-primary" onclick="downloadAllOffline()" id="btnOfflineSync">📥 Descargar Offline (78)</button>
           <button class="btn-outline-accent" onclick="startGuidedTour()">▶️ Ruta Guiada</button>
           <button class="btn-outline-accent" onclick="openIdentifier()">🧭 Identificador</button>
           <button id="btnCompareBar" class="btn-panel" onclick="openComparator()">⚖️ Comparar (<span id="compareCount">0</span>)</button>
+
         </div>
 
       <div id="categoryPills" class="pills-row"></div>
@@ -95,7 +100,9 @@
           <button class="btn-primary" onclick="openSightingFor('')">📍 Reportar especie no listada</button>
         </div>
       </div>
+            <div id="sightingsMap" style="height:360px;border-radius:14px;border:1px solid var(--border);margin:14px 0;z-index:1;"></div>
       <div id="sightingsList" class="sightings-grid"></div>
+
     </section>
 
     <!-- VISTA 4: SOBRE EL DESIERTO FLORIDO -->
@@ -217,6 +224,22 @@
         <button class="btn-danger" onclick="clearDatabase()">🗑️ Restaurar Base Original</button>
       </div>
       <p id="panelStatus" class="status-msg"></p>
+    </div>
+  </div>
+
+    <!-- MODAL ESCÁNER VISUAL CON CÁMARA -->
+  <div id="modalCamara" class="modal">
+    <div class="modal-box large">
+      <button class="close-btn" onclick="closeCameraScanner()">✕</button>
+      <h3 class="modal-title">📷 Escáner Visual de Terreno</h3>
+      <p class="hint" style="margin-bottom:10px;">Enfoca la flor y filtra por color para comparar en vivo con la guía:</p>
+      <div class="detail-split">
+        <div>
+          <video id="cameraFeed" autoplay playsinline style="width:100%;max-height:360px;background:#000;border-radius:12px;object-fit:cover;"></video>
+          <div id="camColorBar" class="color-dots" style="margin-top:10px;"></div>
+        </div>
+        <div id="camMatches" style="max-height:400px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+      </div>
     </div>
   </div>
 

@@ -338,9 +338,11 @@ function openSpecies(id) {
         </div>
         <div class="panel-actions">
           <button class="btn-primary" onclick="openSightingFor('${s.id}')">📍 Reportar avistamiento</button>
-          <button class="btn-outline-accent" onclick="toggleFound('${s.id}')">${found ? '✅ Registrada' : '☑️ Marcar encontrada'}</button>
-          <button class="btn-panel" onclick="window.print()">🖨️ Imprimir / PDF</button>
+          <button class="btn-outline-accent" onclick="speakSpecies('${s.id}')">🔊 Escuchar</button>
+          <button class="btn-outline-accent" onclick="toggleFound('${s.id}')">${found ? '✅ Registrada' : '☑️ Encontrada'}</button>
+          <button class="btn-panel" onclick="window.print()">🖨️ PDF</button>
         </div>
+
       </div>
     </div>`;
   openModal('modalDetalle');
@@ -477,9 +479,14 @@ function switchTab(t) {
   document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
   document.getElementById('view-' + t).classList.add('active');
   document.querySelector(`.nav-btn[data-tab="${t}"]`).classList.add('active');
+  if (t === 'avistamientos') renderMap();
 }
 function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
 async function forceAppUpdate() { if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } location.reload(); }
 function clearDatabase() { if (confirm('¿Restaurar base de datos original?')) { indexedDB.deleteDatabase(DB_NAME); location.reload(); } }
 function exportFullBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ speciesList, sightingsList })])); a.download = 'respaldo_flora.json'; a.click(); }
@@ -537,6 +544,68 @@ async function downloadAllOffline() {
 function startGuidedTour() {
   if (!filteredList.length) return alert('No hay especies filtradas para recorrer.');
   openSpecies(filteredList[0].id);
+}
+
+function speakSpecies(id) {
+  if (!('speechSynthesis' in window)) return alert('Tu navegador no soporta lectura en voz alta.');
+  window.speechSynthesis.cancel();
+  const s = speciesList.find((x) => x.id === id);
+  if (!s) return;
+  const msg = new SpeechSynthesisUtterance(`${s.com}. Nombre científico: ${s.sci}. Familia ${s.fam}. Estado de conservación: ${s.est}. ${s.desc}`);
+  msg.lang = 'es-CL';
+  window.speechSynthesis.speak(msg);
+}
+
+let mapInstance = null;
+const HOTSPOTS = [
+  { name: 'Parque Nacional Llanos de Challe', lat: -28.181, lng: -71.151, info: 'Zona nuclear del Desierto Florido costero.' },
+  { name: 'Caleta Totoral y Dunas', lat: -27.893, lng: -71.084, info: 'Hábitat de añañucas, garra de león y nolanas.' },
+  { name: 'Freirina y Llanos de Huasco', lat: -28.508, lng: -71.079, info: 'Extensos mantos de pata de guanaco y suspiros.' },
+  { name: 'Punta de Choros / Reserva Pingüino', lat: -29.245, lng: -71.464, info: 'Transición costera Coquimbo - Atacama.' },
+  { name: 'Valle de Elqui / Paihuano', lat: -30.029, lng: -70.531, info: 'Flora precordillerana, cactáceas y arbustos nativos.' }
+];
+
+function renderMap() {
+  const box = document.getElementById('sightingsMap');
+  if (!box || typeof L === 'undefined') return;
+  if (!mapInstance) {
+    mapInstance = L.map('sightingsMap').setView([-28.8, -71.0], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(mapInstance);
+  }
+  setTimeout(() => mapInstance.invalidateSize(), 200);
+  HOTSPOTS.forEach((h) => L.marker([h.lat, h.lng]).addTo(mapInstance).bindPopup(`<b>🌸 ${h.name}</b><br>${h.info}`));
+  sightingsList.forEach((a) => {
+    if (a.gps && a.gps.includes(',')) {
+      const [lat, lng] = a.gps.split(',').map(Number);
+      if (!isNaN(lat)) L.circleMarker([lat, lng], { color: '#e05a47', radius: 8 }).addTo(mapInstance).bindPopup(`<b>📍 ${a.especie}</b><br>${a.comuna} (${a.fecha})`);
+    }
+  });
+}
+
+let camStream = null;
+async function openCameraScanner() {
+  openModal('modalCamara');
+  document.getElementById('camColorBar').innerHTML = FLOWER_COLORS.map((c) =>
+    `<button class="color-dot" style="background:${c.hex}" title="${c.name}" onclick="filterCamMatches('${c.name}')"></button>`).join('');
+  filterCamMatches('Amarillo');
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    document.getElementById('cameraFeed').srcObject = camStream;
+  } catch (_) { alert('Activa el permiso de cámara para comparar en vivo.'); }
+}
+
+function filterCamMatches(color) {
+  const matches = speciesList.filter((s) => (s.colors || []).includes(color)).slice(0, 8);
+  document.getElementById('camMatches').innerHTML = matches.map((s) => `
+    <div class="card" onclick="closeCameraScanner();openSpecies('${s.id}')" style="cursor:pointer;">
+      <img src="${getSpeciesPhoto(s)}" style="width:100%;height:95px;object-fit:cover;" />
+      <div style="padding:6px;font-size:11px;"><b>${s.com}</b><br><i>${s.sci}</i></div>
+    </div>`).join('');
+}
+
+function closeCameraScanner() {
+  if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
+  closeModal('modalCamara');
 }
 
 window.addEventListener('DOMContentLoaded', initApp);
