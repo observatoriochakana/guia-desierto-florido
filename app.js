@@ -119,18 +119,35 @@ function normalizeKey(str) {
   return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
 }
 
-function detectColorAndZone(desc, sci) {
-  const d = (desc + ' ' + sci).toLowerCase();
-  let color = 'Blanco';
-  if (d.includes('amarill') || d.includes('dorad')) color = 'Amarillo';
-  else if (d.includes('magenta') || d.includes('rosad') || d.includes('fucsia') || d.includes('púrpura') || d.includes('purpura')) color = 'Magenta / Rosado';
-  else if (d.includes('azul') || d.includes('celeste') || d.includes('violáce') || d.includes('violace') || d.includes('lila') || d.includes('morad')) color = 'Azul / Celeste / Violeta';
-  else if (d.includes('rojo') || d.includes('escarlata') || d.includes('anaranjad')) color = 'Rojo / Naranjo';
+const EXACT_PHOTO_COLORS = {
+  "Rhodophiala ananuca": ["Amarillo", "Blanco"],
+  "Rhodophiala rhodolirion": ["Rojo / Naranjo", "Amarillo"],
+  "Erodium cicutarium": ["Magenta / Rosado"],
+  "Leucheria cerberoana": ["Blanco"],
+  "Alstroemeria philippii": ["Magenta / Rosado", "Blanco"],
+  "Leucocoryne appendiculata": ["Blanco", "Azul / Celeste / Violeta"],
+  "Zephyra compacta": ["Blanco", "Azul / Celeste / Violeta"],
+  "Stemodia durantifolia var. Chilensis": ["Azul / Celeste / Violeta"],
+  "Centaurea chilensis": ["Azul / Celeste / Violeta", "Blanco"],
+  "Polyachyrus poeppigii": ["Blanco"],
+  "Krameria cistoidea": ["Magenta / Rosado"]
+};
 
+function detectColorAndZone(desc, sci) {
+  let colors = EXACT_PHOTO_COLORS[sci] || [];
+  if (!colors.length) {
+    const d = desc.toLowerCase();
+    if (d.includes('amarill') || d.includes('dorad')) colors.push('Amarillo');
+    if (d.includes('magenta') || d.includes('rosad') || d.includes('fucsia')) colors.push('Magenta / Rosado');
+    if (d.includes('azul') || d.includes('celeste') || d.includes('violáce') || d.includes('lila') || d.includes('morad') || d.includes('púrpura')) colors.push('Azul / Celeste / Violeta');
+    if (d.includes('rojo') || d.includes('escarlata') || d.includes('anaranjad')) colors.push('Rojo / Naranjo');
+    if (d.includes('blanc') || !colors.length) colors.push('Blanco');
+  }
+  const d = (desc + ' ' + sci).toLowerCase();
   let zona = 'Llanos / Quebradas';
-  if (d.includes('duna') || d.includes('costa') || d.includes('coster') || d.includes('playa') || d.includes('litoral') || d.includes('marina')) zona = 'Costa / Dunas';
+  if (d.includes('duna') || d.includes('costa') || d.includes('coster') || d.includes('playa') || d.includes('litoral')) zona = 'Costa / Dunas';
   else if (d.includes('cordillera') || d.includes('altas') || d.includes('andes')) zona = 'Cordillera / Altura';
-  return { color, zona };
+  return { colors, zona };
 }
 
 function classifySpecies(item, idx) {
@@ -153,7 +170,7 @@ function classifySpecies(item, idx) {
   const auto = detectColorAndZone(item.desc || '', item.sci || '');
   return {
     id: item.id || ('sp_' + idx), sci: item.sci || '', com: item.com || '', fam: item.fam || 'Sin familia',
-    cat: item.cat || cat, subs: item.subs || subs, color: item.color || auto.color,
+    cat: item.cat || cat, subs: item.subs || subs,     colors: item.colors || auto.colors,
     zona: item.zona || auto.zona, est: item.est || 'No clasificado', desc: item.desc || '',
     photoKey: item.photoKey || normalizeKey(item.sci)
   };
@@ -259,7 +276,7 @@ function renderCatalog() {
   filteredList = speciesList.filter((s) => {
     if (activeCategory !== 'Todas' && s.cat !== activeCategory) return false;
     if (activeSubcategory !== 'Todas' && !s.subs.includes(activeSubcategory)) return false;
-    if (activeColor !== 'Todos' && s.color !== activeColor) return false;
+    if (activeColor !== 'Todos' && !(s.colors || []).includes(activeColor)) return false;
     if (zona && s.zona !== zona) return false;
     if (fam && s.fam !== fam) return false;
     if (est && !s.est.toLowerCase().includes(est.toLowerCase())) return false;
