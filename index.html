@@ -18,7 +18,6 @@
     <nav class="nav-links">
       <button class="nav-btn active" data-tab="catalogo" onclick="switchTab('catalogo')">Catálogo</button>
       <button class="nav-btn" data-tab="avistamientos" onclick="switchTab('avistamientos')">Avistamientos</button>
-      <button class="nav-btn" data-tab="cuaderno" onclick="switchTab('cuaderno')">Cuaderno</button>
       <button class="nav-btn" data-tab="guia" onclick="switchTab('guia')">La Guía</button>
     </nav>
     <div class="top-actions">
@@ -36,6 +35,7 @@
         <div>
           <h2 class="page-title">Catálogo de especies</h2>
           <p class="subtitle">Flora silvestre del Desierto Florido, Coquimbo y Atacama</p>
+          <div id="notebookStats" class="stats-box" style="margin-top:10px;padding:10px 14px;"></div>
         </div>
         <div class="hero-btns">
           <button class="btn-outline-accent" onclick="openIdentifier()">🧭 Identificador Rápido</button>
@@ -82,24 +82,19 @@
       <div id="speciesGrid" class="species-grid"></div>
     </section>
 
-        <!-- VISTA 2: MURO DE AVISTAMIENTOS -->
+    <!-- VISTA 2: MURO DE AVISTAMIENTOS -->
     <section id="view-avistamientos" class="view">
-      <h2 class="page-title">Muro de Avistamientos</h2>
-      <p class="subtitle">Reportes en terreno con GPS offline</p>
-      <div id="sightingsList" class="sightings-grid"></div>
-    </section>
-
-    <!-- VISTA 3: CUADERNO DE EXPEDICIÓN -->
-    <section id="view-cuaderno" class="view">
       <div class="hero-header">
         <div>
-          <h2 class="page-title">Cuaderno de Expedición</h2>
-          <p class="subtitle">Tu registro botánico personal con GPS y notas offline</p>
+          <h2 class="page-title">Muro de Avistamientos</h2>
+          <p class="subtitle">Reportes en terreno con GPS offline y nuevas especies descubiertas</p>
         </div>
-        <button class="btn-primary" onclick="exportNotebookExcel()">📥 Exportar Bitácora (.xlsx)</button>
+        <div class="hero-btns">
+          <button class="btn-outline-accent" onclick="exportNotebookExcel()">📥 Exportar Bitácora (.xlsx)</button>
+          <button class="btn-primary" onclick="openSightingFor('')">📍 Reportar especie no listada</button>
+        </div>
       </div>
-      <div id="notebookStats" class="stats-box"></div>
-      <div id="notebookGrid" class="species-grid"></div>
+      <div id="sightingsList" class="sightings-grid"></div>
     </section>
 
     <!-- VISTA 4: SOBRE EL DESIERTO FLORIDO -->

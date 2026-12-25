@@ -317,7 +317,7 @@ function openSpecies(id) {
   if (!s) return;
   const prevId = idx > 0 ? filteredList[idx - 1].id : filteredList[filteredList.length - 1]?.id;
   const nextId = idx >= 0 && idx < filteredList.length - 1 ? filteredList[idx + 1].id : filteredList[0]?.id;
-  const entry = notebookData[s.id];
+  const found = Boolean(notebookData[s.id]);
 
   document.getElementById('detalleContent').innerHTML = `
     <div class="detail-nav">
@@ -326,12 +326,14 @@ function openSpecies(id) {
       <button class="btn-panel" onclick="openSpecies('${nextId}')">Siguiente ▶</button>
     </div>
     <div class="detail-img-box"><img class="detail-img" onclick="this.classList.toggle('zoomed')" src="${getSpeciesPhoto(s)}" onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.src.replace('.JPG','.jpg');}" /></div>
-    <h2 class="modal-title">${s.com}</h2>
+    <h2 class="modal-title">${s.com} ${found ? '✅' : ''}</h2>
     <p style="font-style:italic;color:#f4a261;margin-bottom:8px;">${s.sci} • ${s.fam}</p>
-    <p class="hint" style="margin-bottom:10px;"><b>Color:</b> ${s.color} | <b>Zona:</b> ${s.zona} | <b>Estado:</b> ${s.est}</p>
-    <p style="line-height:1.6;margin-bottom:14px;">${highlightGlossary(s.desc)}</p>
-    <textarea id="noteInput" rows="2" placeholder="Escribe tus notas de terreno aquí...">${entry ? entry.note : ''}</textarea>
-    <button class="btn-primary full" onclick="toggleNotebook('${s.id}')">${entry ? '💾 Actualizar en Cuaderno (GPS Guardado)' : '📓 Registrar en Cuaderno con GPS Offline'}</button>`;
+    <p class="hint" style="margin-bottom:10px;"><b>Color:</b> ${(s.colors||[]).join(', ')} | <b>Zona:</b> ${s.zona} | <b>Estado:</b> ${s.est}</p>
+    <p style="line-height:1.6;margin-bottom:16px;">${highlightGlossary(s.desc)}</p>
+    <div class="panel-actions">
+      <button class="btn-primary" onclick="openSightingFor('${s.id}')">📍 Reportar avistamiento</button>
+      <button class="btn-outline-accent" onclick="toggleFound('${s.id}')">${found ? '✅ Registrada en Expedición' : '☑️ Marcar como encontrada'}</button>
+    </div>`;
   openModal('modalDetalle');
 }
 
@@ -352,7 +354,7 @@ function openComparator() {
     <div class="compare-col">
       <img src="${getSpeciesPhoto(s)}" style="width:100%;height:170px;object-fit:cover;border-radius:8px;margin-bottom:8px;" />
       <h4>${s.com}</h4><p class="card-sci">${s.sci}</p>
-      <p class="hint" style="margin:6px 0;"><b>Familia:</b> ${s.fam}<br><b>Color:</b> ${s.color}<br><b>Zona:</b> ${s.zona}<br><b>Estado:</b> ${s.est}</p>
+      <p class="hint" style="margin:6px 0;"><b>Familia:</b> ${s.fam}<br><b>Color:</b> ${s.colors}<br><b>Zona:</b> ${s.zona}<br><b>Estado:</b> ${s.est}</p>
       <p style="font-size:12px;line-height:1.4;">${s.desc}</p>
     </div>`).join('');
   openModal('modalComparador');
@@ -378,24 +380,38 @@ function getOfflineGPS() {
   });
 }
 
-async function toggleNotebook(id) {
-  const note = (document.getElementById('noteInput')?.value || '').trim();
-  const gps = notebookData[id]?.gps || await getOfflineGPS();
-  notebookData[id] = { fecha: new Date().toLocaleDateString('es-CL'), gps, note };
+async function toggleFound(id) {
+  if (notebookData[id]) delete notebookData[id];
+  else notebookData[id] = { fecha: new Date().toLocaleDateString('es-CL'), gps: await getOfflineGPS(), note: 'Avistada en terreno' };
   localStorage.setItem('df_notebook_v2', JSON.stringify(notebookData));
   renderCatalog(); renderNotebook(); openSpecies(id);
 }
 
 function renderNotebook() {
+  const box = document.getElementById('notebookStats');
+  if (!box) return;
   const ids = Object.keys(notebookData), total = speciesList.length, pct = total ? Math.round((ids.length / total) * 100) : 0;
-  document.getElementById('notebookStats').innerHTML = `<b>Progreso de Expedición:</b> ${ids.length} de ${total} especies (${pct}%)<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`;
-  const found = speciesList.filter((s) => notebookData[s.id]);
-  document.getElementById('notebookGrid').innerHTML = found.length ? found.map((s) => `
-    <div class="card" onclick="openSpecies('${s.id}')"><div class="card-body">
-      <div class="card-title">✅ ${s.com}</div><div class="card-sci">${s.sci}</div>
-      <p class="hint">📅 ${notebookData[s.id].fecha} • 📍 ${notebookData[s.id].gps}</p>
-      <p class="hint">${notebookData[s.id].note || 'Sin notas'}</p>
-    </div></div>`).join('') : '<p class="hint">Aún no has registrado especies en tu Cuaderno.</p>';
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:12px;"><span><b>Progreso de Expedición:</b> ${ids.length} de ${total} especies (${pct}%)</span></div><div class="progress-bar" style="margin:6px 0 0;"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+}
+
+function openSightingFor(id) {
+  closeModal('modalDetalle');
+  const s = speciesList.find((x) => x.id === id);
+  document.getElementById('avEspecie').value = s ? `${s.com} (${s.sci})` : '';
+  document.getElementById('avEspecie').dataset.spId = id || '';
+  openModal('modalAvistamiento');
+}
+
+async function saveSighting() {
+  const input = document.getElementById('avEspecie');
+  const especie = input.value.trim(), comuna = document.getElementById('avComuna').value.trim(), etapa = document.getElementById('avEtapa').value;
+  if (!especie || !comuna) return alert('Completa especie y comuna.');
+  const gps = await getOfflineGPS(), fecha = new Date().toLocaleDateString('es-CL');
+  const spId = input.dataset.spId;
+  if (spId) { notebookData[spId] = { fecha, gps, note: `${comuna} - ${etapa}` }; localStorage.setItem('df_notebook_v2', JSON.stringify(notebookData)); }
+  const item = { id: 'av_' + Date.now(), especie, comuna, etapa, gps, fecha, nueva: !spId };
+  await dbPut('sightings', item); sightingsList.unshift(item);
+  closeModal('modalAvistamiento'); renderSightings(); renderCatalog(); renderNotebook();
 }
 
 function exportNotebookExcel() {
@@ -405,14 +421,6 @@ function exportNotebookExcel() {
   if (!rows.length) return alert('Tu cuaderno está vacío.');
   const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Bitacora'); XLSX.writeFile(wb, 'Bitacora_Desierto_Florido.xlsx');
-}
-
-async function saveSighting() {
-  const especie = document.getElementById('avEspecie').value.trim(), comuna = document.getElementById('avComuna').value.trim(), etapa = document.getElementById('avEtapa').value;
-  if (!especie || !comuna) return alert('Completa especie y comuna.');
-  const gps = await getOfflineGPS();
-  const item = { id: 'av_' + Date.now(), especie, comuna, etapa, gps, fecha: new Date().toLocaleDateString('es-CL') };
-  await dbPut('sightings', item); sightingsList.unshift(item); closeModal('modalAvistamiento'); renderSightings();
 }
 
 function renderSightings() {
@@ -439,4 +447,37 @@ async function forceAppUpdate() { if ('caches' in window) { const ks = await cac
 function clearDatabase() { if (confirm('¿Restaurar base de datos original?')) { indexedDB.deleteDatabase(DB_NAME); location.reload(); } }
 function exportFullBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ speciesList, sightingsList })])); a.download = 'respaldo_flora.json'; a.click(); }
 function downloadTemplateExcel() { const ws = XLSX.utils.json_to_sheet(speciesList); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Flora'); XLSX.writeFile(wb, 'Plantilla_Flora.xlsx'); }
+
+async function handleExcelUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const wb = XLSX.read(await file.arrayBuffer());
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+  const mapped = rows.map((r, i) => classifySpecies({
+    sci: r['Nombre Científico'] || r.NombreCientifico || '',
+    com: r['Nombre Común'] || r.NombreComun || '',
+    fam: r['Familia Botánica'] || r.Familia || '',
+    rawCat: r['Categoría'] || r.Categoria || '',
+    est: r['Estado de Conservación'] || r.Estado || '',
+    desc: r['Breve Descripción'] || r.Descripcion || ''
+  }, i));
+  for (const sp of mapped) await dbPut('species', sp);
+  speciesList = mapped; populateFilters(); renderCatalog(); renderNotebook();
+  document.getElementById('panelStatus').textContent = `✅ ${mapped.length} especies cargadas offline.`;
+}
+
+async function handlePhotosUpload(e) {
+  const files = Array.from(e.target.files || []);
+  let count = 0;
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) continue;
+    const key = normalizeKey(f.name.replace(/\.[^/.]+$/, ''));
+    const dataUrl = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+    await dbPut('photos', { key, dataUrl });
+    photoMap[key] = dataUrl; count++;
+  }
+  renderCatalog();
+  document.getElementById('panelStatus').textContent = `✅ ${count} fotografías vinculadas offline.`;
+}
+
 window.addEventListener('DOMContentLoaded', initApp);
