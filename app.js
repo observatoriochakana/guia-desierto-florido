@@ -369,18 +369,63 @@ async function handleExcelUpload(e) {
 
 async function handlePhotosUpload(e) {
   const files = Array.from(e.target.files || []);
-  let count = 0;
+  let linked = 0, created = 0;
+
   for (const f of files) {
     if (!f.type.startsWith('image/')) continue;
-    const baseName = f.name.replace(/\.[^/.]+$/, '');
-    const key = normalizeKey(baseName);
+    const rawName = f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+    const key = normalizeKey(rawName);
     const dataUrl = await fileToDataUrl(f);
     await dbPut('photos', { key, dataUrl });
     photoMap[key] = dataUrl;
-    count++;
+
+    const exists = speciesList.some((s) => s.photoKey === key || normalizeKey(s.com) === key);
+    if (!exists) {
+      const autoMeta = await fetchOrGuessBotanicalData(rawName);
+      const newSp = classifySpecies({
+        id: 'sp_' + Date.now() + '_' + created,
+        sci: autoMeta.sci,
+        com: autoMeta.com,
+        fam: autoMeta.fam,
+        rawCat: autoMeta.rawCat,
+        est: autoMeta.est,
+        desc: autoMeta.desc,
+        free: true,
+        photoKey: key
+      }, speciesList.length + created);
+      await dbPut('species', newSp);
+      speciesList.unshift(newSp);
+      created++;
+    } else {
+      linked++;
+    }
   }
+
+  populateFilters();
   renderCatalog();
-  document.getElementById('panelStatus').textContent = `✅ ${count} fotografías vinculadas y guardadas offline.`;
+  document.getElementById('panelStatus').textContent =
+    `✅ ${linked} fotos vinculadas y ${created} especies nuevas creadas con sus filtros.`;
+}
+async function fetchOrGuessBotanicalData(name) {
+  const clean = name.charAt(0).toUpperCase() + name.slice(1);
+  let fam = 'Sin familia', desc = `Especie de flora silvestre registrada (${clean}).`, com = clean;
+
+  if (navigator.onLine) {
+    try {
+      const res = await fetch(`https://gbif.org{encodeURIComponent(clean)}`);
+      const data = await res.json();
+      if (data && data.family) fam = data.family;
+      if (data && data.vernacularName) com = data.vernacularName;
+    } catch (_) {}
+  }
+
+  const comInput = prompt(`Nueva especie detectada: "${clean}"\nNombre común:`, com) || com;
+  const famInput = prompt(`Familia botánica para ${clean}:`, fam) || fam;
+  const catInput = prompt(`Tipo y origen (ej: "Hierba anual endémica", "Arbusto nativo", "Cactus endémico"):`, 'Hierba nativa') || 'Hierba nativa';
+  const estInput = prompt(`Estado de conservación (ej: "Preocupación menor (LC)", "Vulnerable (VU)", "En Peligro (EN)"):`, 'No clasificado') || 'No clasificado';
+  const descInput = prompt(`Breve descripción de ${comInput}:`, desc) || desc;
+
+  return { sci: clean, com: comInput, fam: famInput, rawCat: catInput, est: estInput, desc: descInput };
 }
 
 function fileToDataUrl(file) {
