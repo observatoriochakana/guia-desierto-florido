@@ -214,3 +214,6 @@ body.sun-mode .card-sci { color: #b83725; }
   .detail-split { grid-template-columns: 1fr; }
   .detail-split .detail-img { max-height: 360px; }
 }
+
+#speciesGrid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important; gap: 18px !important; width: 100% !important; }
+#catalogCount { text-align: left !important; display: block !important; width: 100% !important; }
