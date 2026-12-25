@@ -187,3 +187,12 @@ body.sun-mode .card-sci { color: #b83725; }
   padding: 16px 24px; border-top: 1px solid var(--border); background: var(--surface);
   display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted);
 }
+
+.hero-header > div:first-child { flex: 1 1 520px; min-width: 280px; }
+.stats-box { width: 100%; max-width: 760px; }
+@media (max-width: 640px) {
+  .topbar { padding: 10px 14px; }
+  .page-title { font-size: 24px; }
+  .hero-btns { width: 100%; }
+  .hero-btns button { flex: 1; text-align: center; }
+}

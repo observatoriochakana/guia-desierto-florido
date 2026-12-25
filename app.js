@@ -120,6 +120,8 @@ function normalizeKey(str) {
 }
 
 const EXACT_PHOTO_COLORS = {
+  "Phycella bagnoldii": ["Amarillo"],
+  "Scrophularia califórnica": ["Azul / Celeste / Violeta"],
   "Rhodophiala ananuca": ["Amarillo", "Blanco"],
   "Rhodophiala rhodolirion": ["Rojo / Naranjo", "Amarillo"],
   "Erodium cicutarium": ["Magenta / Rosado"],
