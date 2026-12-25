@@ -37,12 +37,13 @@
           <p class="subtitle">Flora silvestre del Desierto Florido, Coquimbo y Atacama</p>
           <div id="notebookStats" class="stats-box" style="margin-top:10px;padding:10px 14px;"></div>
         </div>
-        <div class="hero-btns">
-          <button class="btn-outline-accent" onclick="openIdentifier()">🧭 Identificador Rápido</button>
+
+                <div class="hero-btns">
+          <button class="btn-primary" onclick="downloadAllOffline()" id="btnOfflineSync">📥 Descargar Offline (78)</button>
+          <button class="btn-outline-accent" onclick="startGuidedTour()">▶️ Ruta Guiada</button>
+          <button class="btn-outline-accent" onclick="openIdentifier()">🧭 Identificador</button>
           <button id="btnCompareBar" class="btn-panel" onclick="openComparator()">⚖️ Comparar (<span id="compareCount">0</span>)</button>
-          <button class="btn-outline-accent">🔓 App Liberada</button>
         </div>
-      </div>
 
       <div id="categoryPills" class="pills-row"></div>
       <div id="subcategoryPills" class="pills-row sub-pills"></div>

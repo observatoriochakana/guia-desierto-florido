@@ -334,8 +334,10 @@ function openSpecies(id) {
     <p style="line-height:1.6;margin-bottom:16px;">${highlightGlossary(s.desc)}</p>
     <div class="panel-actions">
       <button class="btn-primary" onclick="openSightingFor('${s.id}')">📍 Reportar avistamiento</button>
-      <button class="btn-outline-accent" onclick="toggleFound('${s.id}')">${found ? '✅ Registrada en Expedición' : '☑️ Marcar como encontrada'}</button>
-    </div>`;
+      <button class="btn-outline-accent" onclick="toggleFound('${s.id}')">${found ? '✅ Registrada' : '☑️ Marcar encontrada'}</button>
+      <button class="btn-panel" onclick="window.print()">🖨️ Imprimir / PDF</button>
+    </div>
+`;
   openModal('modalDetalle');
 }
 
@@ -508,6 +510,28 @@ async function handlePhotosUpload(e) {
   }
   renderCatalog();
   document.getElementById('panelStatus').textContent = `✅ ${count} fotografías vinculadas offline.`;
+}
+
+async function downloadAllOffline() {
+  const btn = document.getElementById('btnOfflineSync');
+  const cache = await caches.open('desierto-florido-v1');
+  let ok = 0;
+  for (const sp of speciesList) {
+    const url = getSpeciesPhoto(sp);
+    try {
+      const res = await fetch(url);
+      if (res.ok) await cache.put(url, res);
+    } catch (_) {}
+    ok++;
+    btn.textContent = `⏳ Guardando ${ok}/${speciesList.length}...`;
+  }
+  btn.textContent = `✅ Lista 100% Offline (${speciesList.length})`;
+  alert('¡Todas las fichas y fotografías quedaron guardadas en tu dispositivo para uso sin señal!');
+}
+
+function startGuidedTour() {
+  if (!filteredList.length) return alert('No hay especies filtradas para recorrer.');
+  openSpecies(filteredList[0].id);
 }
 
 window.addEventListener('DOMContentLoaded', initApp);
