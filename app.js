@@ -199,7 +199,11 @@ function getSpeciesPhoto(sp) {
   if (photoMap[sp.photoKey]) return photoMap[sp.photoKey];
   const comKey = normalizeKey(sp.com.split(',')[0]);
   if (photoMap[comKey]) return photoMap[comKey];
-  return `./fotos/${encodeURIComponent(sp.sci)}.JPG`;
+  const cleanFile = sp.sci
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/var\.\s+([A-Z])/g, (_, l) => 'var. ' + l.toLowerCase());
+  return `./fotos/${encodeURIComponent(cleanFile)}.JPG`;
 }
 
 function populateFilters() {
