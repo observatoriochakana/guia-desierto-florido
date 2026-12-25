@@ -363,7 +363,7 @@ function openComparator() {
     <div class="compare-col">
       <img src="${getSpeciesPhoto(s)}" style="width:100%;height:170px;object-fit:cover;border-radius:8px;margin-bottom:8px;" />
       <h4>${s.com}</h4><p class="card-sci">${s.sci}</p>
-      <p class="hint" style="margin:6px 0;"><b>Familia:</b> ${s.fam}<br><b>Color:</b> ${s.colors}<br><b>Zona:</b> ${s.zona}<br><b>Estado:</b> ${s.est}</p>
+      <p class="hint" style="margin:6px 0;"><b>Familia:</b> ${s.fam}<br><b>Color:</b> ${(s.colors || []).join(', ')}<br><b>Zona:</b> ${s.zona}<br><b>Estado:</b> ${s.est}</p>
       <p style="font-size:12px;line-height:1.4;">${s.desc}</p>
     </div>`).join('');
   openModal('modalComparador');
