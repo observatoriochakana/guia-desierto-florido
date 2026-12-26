@@ -221,6 +221,7 @@ async function initApp() {
   sightingsList = await dbGetAll('sightings');
 
   renderColorDots();
+  renderLeafBar();
   populateFilters();
   renderCatalog();
   renderSightings();
@@ -283,6 +284,7 @@ function renderCatalog() {
     if (activeCategory !== 'Todas' && s.cat !== activeCategory) return false;
     if (activeSubcategory !== 'Todas' && !s.subs.includes(activeSubcategory)) return false;
     if (activeColor !== 'Todos' && !(s.colors || []).includes(activeColor)) return false;
+    if (!matchLeafType(s)) return false;
     if (zona && s.zona !== zona) return false;
     if (fam && s.fam !== fam) return false;
     if (est && !s.est.toLowerCase().includes(est.toLowerCase())) return false;
@@ -346,6 +348,7 @@ function openSpecies(id) {
           <button class="btn-outline-accent" onclick="shareSpecies('${s.id}')">📤 Compartir</button>
           <button class="btn-outline-accent" onclick="toggleFound('${s.id}')">${found ? '✅ Registrada' : '☑️ Encontrada'}</button>
           <button class="btn-panel" onclick="window.print()">🖨️ PDF</button>
+          <button class="btn-outline-accent" onclick="createSocialCard('${s.id}')">📸 Post IG/WA</button>
         </div>
       </div>
     </div>`;
@@ -738,6 +741,90 @@ function sendFeedbackMail() {
   window.location.href = `mailto:edicioneschakana@gmail.com{subject}&body=${body}`;
   closeModal('modalFeedback');
   showToast('✉️ Abriendo tu aplicación de correo...');
+}
+
+let activeLeaf = 'Todas';
+const LEAF_TYPES = ['Todas', 'Suculenta / Carnosa', 'Dividida / Helecho', 'Linear / Fina', 'Espinosa / Cactus', 'Ovada / Entera'];
+
+function drawLeafCanvas(type) {
+  const c = document.createElement('canvas'); c.width = 24; c.height = 24;
+  const ctx = c.getContext('2d'); ctx.strokeStyle = '#68d391'; ctx.fillStyle = '#38a169'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  if (type === 'Suculenta / Carnosa') { ctx.ellipse(12, 12, 6, 9, 0.3, 0, Math.PI * 2); ctx.fill(); }
+  else if (type === 'Dividida / Helecho') { ctx.moveTo(12, 21); ctx.lineTo(12, 3); [7, 12, 17].forEach(y => { ctx.moveTo(12, y); ctx.lineTo(6, y - 3); ctx.moveTo(12, y); ctx.lineTo(18, y - 3); }); }
+  else if (type === 'Linear / Fina') { ctx.moveTo(12, 22); ctx.quadraticCurveTo(10, 12, 13, 2); }
+  else if (type === 'Espinosa / Cactus') { ctx.rect(8, 5, 8, 15); ctx.moveTo(8, 9); ctx.lineTo(4, 7); ctx.moveTo(16, 13); ctx.lineTo(20, 11); }
+  else { ctx.ellipse(12, 12, 5, 8, 0, 0, Math.PI * 2); }
+  ctx.stroke(); return c.toDataURL();
+}
+
+function renderLeafBar() {
+  const bar = document.getElementById('leafCanvasBar'); if (!bar) return;
+  bar.innerHTML = LEAF_TYPES.map(t => `<button class="leaf-btn ${activeLeaf === t ? 'active' : ''}" onclick="setLeafFilter('${t}')">${t !== 'Todas' ? `<img src="${drawLeafCanvas(t)}" width="18" height="18"/>` : ''}${t}</button>`).join('');
+}
+
+function setLeafFilter(t) { activeLeaf = t; renderLeafBar(); renderCatalog(); }
+function matchLeafType(s) {
+  if (activeLeaf === 'Todas') return true;
+  const d = (s.desc + ' ' + s.cat).toLowerCase();
+  if (activeLeaf === 'Suculenta / Carnosa') return d.includes('suculent') || d.includes('carnosa');
+  if (activeLeaf === 'Dividida / Helecho') return d.includes('dividid') || d.includes('pinada') || d.includes('incisa') || d.includes('partida');
+  if (activeLeaf === 'Linear / Fina') return d.includes('linear') || d.includes('delgad') || d.includes('hilo');
+  if (activeLeaf === 'Espinosa / Cactus') return s.cat === 'Cactus' || d.includes('espin');
+  return d.includes('ovalad') || d.includes('anchas') || d.includes('entera') || d.includes('arrosetad');
+}
+
+let quizOk = 0, quizTotal = 0;
+function openQuizModal() { openModal('modalQuiz'); nextQuizQuestion(); }
+function nextQuizQuestion() {
+  const correct = speciesList[Math.floor(Math.random() * speciesList.length)];
+  const opts = [correct, ...speciesList.filter(x => x.id !== correct.id).sort(() => 0.5 - Math.random()).slice(0, 3)].sort(() => 0.5 - Math.random());
+  document.getElementById('quizImg').src = getSpeciesPhoto(correct);
+  document.getElementById('quizScore').textContent = `Aciertos: ${quizOk} / ${quizTotal}`;
+  document.getElementById('quizOptions').innerHTML = opts.map(o => `<button class="btn-panel" style="text-align:left;" onclick="answerQuiz('${o.id}','${correct.id}')">${o.com} (<i>${o.sci}</i>)</button>`).join('');
+}
+function answerQuiz(sel, cor) {
+  quizTotal++; if (sel === cor) { quizOk++; showToast('🎉 ¡Correcto!'); } else showToast('❌ Incorrecto, sigue practicando');
+  nextQuizQuestion();
+}
+
+function createSocialCard(id) {
+  const s = speciesList.find(x => x.id === id); if (!s) return;
+  const c = document.createElement('canvas'); c.width = 720; c.height = 900;
+  const ctx = c.getContext('2d'), img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    ctx.fillStyle = '#18100c'; ctx.fillRect(0, 0, 720, 900);
+    ctx.drawImage(img, 30, 30, 660, 620);
+    ctx.fillStyle = '#e05a47'; ctx.font = 'bold 20px sans-serif'; ctx.fillText('EDICIONES CHAKANA • DESIERTO FLORIDO', 35, 695);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 36px sans-serif'; ctx.fillText(s.com.slice(0, 32), 35, 745);
+    ctx.fillStyle = '#f4a261'; ctx.font = 'italic 26px sans-serif'; ctx.fillText(`${s.sci} (${s.fam})`, 35, 788);
+    ctx.fillStyle = '#b8a398'; ctx.font = '20px sans-serif'; ctx.fillText(`Estado: ${s.est} • Zona: ${s.zona}`, 35, 835);
+    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `${s.sci}.png`; a.click();
+    showToast('📸 Tarjeta social descargada lista para Instagram/WhatsApp');
+  };
+  img.src = getSpeciesPhoto(s);
+}
+
+function openRulerModal() {
+  let ticks = '';
+  for (let i = 0; i <= 100; i++) ticks += `<div class="ruler-tick ${i % 10 === 0 ? 'cm' : ''}">${i % 10 === 0 ? (i / 10) + 'cm' : ''}</div>`;
+  document.getElementById('extraModalContent').innerHTML = `<h3 class="modal-title">📏 Regla Botánica (0 a 10 cm)</h3><p class="hint">Coloca la flor o espina sobre la escala amarilla para estimar su diámetro en milímetros:</p><div class="ruler-box">${ticks}</div>`;
+  openModal('modalExtra');
+}
+
+function openNearbyRadar() {
+  document.getElementById('extraModalContent').innerHTML = `<h3 class="modal-title">📡 Radar de Cercanía Offline</h3><p class="hint">Calculando distancia desde tu GPS actual a las zonas de floración...</p><div id="radarResults" style="margin-top:12px;"></div>`;
+  openModal('modalExtra');
+  navigator.geolocation?.getCurrentPosition((p) => {
+    const { latitude: lat1, longitude: lon1 } = p.coords;
+    const dists = HOTSPOTS.map(h => {
+      const d = Math.round(111.32 * Math.hypot(h.lat - lat1, (h.lng - lon1) * Math.cos(lat1 * Math.PI / 180)));
+      return { ...h, km: d };
+    }).sort((a, b) => a.km - b.km);
+    document.getElementById('radarResults').innerHTML = dists.map(d => `<div class="stats-box" style="margin-bottom:8px;"><b>📍 ${d.name}</b> — <span style="color:#68d391;font-weight:700;">a ${d.km} km</span><br><span class="hint">${d.info}</span></div>`).join('');
+  }, () => {
+    document.getElementById('radarResults').innerHTML = HOTSPOTS.map(h => `<div class="stats-box" style="margin-bottom:8px;"><b>📍 ${h.name}</b><br><span class="hint">${h.info}</span></div>`).join('');
+  }, { timeout: 4000 });
 }
 
 window.addEventListener('DOMContentLoaded', initApp);

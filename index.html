@@ -51,27 +51,33 @@
 
         <div class="hero-btns">
           <button class="btn-primary" onclick="openUnifiedIdentifier('cam')">📷 Identificador / Escáner</button>
-          <button class="btn-primary" onclick="downloadAllOffline()" id="btnOfflineSync">📥 Descargar Offline (78)</button>
-          <button class="btn-outline-accent" onclick="startGuidedTour()">▶️ Ruta Guiada</button>
-          <button id="btnCompareBar" class="btn-panel" onclick="openComparator()">⚖️ Comparar (<span id="compareCount">0</span>)</button>
+          <button class="btn-outline-accent" onclick="openQuizModal()">🎯 Quiz</button>
+          <button class="btn-outline-accent" onclick="openNearbyRadar()">📡 Cerca de mí</button>
+          <button class="btn-panel" onclick="openRulerModal()">📏 Regla</button>
+          <button class="btn-primary" onclick="downloadAllOffline()" id="btnOfflineSync">📥 Offline (78)</button>
+          <button class="btn-outline-accent" onclick="startGuidedTour()">▶️ Ruta</button>
+          <button id="btnCompareBar" class="btn-panel" onclick="openComparator()">⚖️ (<span id="compareCount">0</span>)</button>
         </div>
 
       <div id="categoryPills" class="pills-row"></div>
       <div id="subcategoryPills" class="pills-row sub-pills"></div>
 
       <!-- FILTRO POR COLOR DE FLOR Y ZONA -->
-      <div class="visual-filters">
-        <div class="color-filter-group">
-          <span class="filter-label">Color de flor:</span>
-          <div id="colorPills" class="color-dots"></div>
-        </div>
         <label class="toggle-threat">
           <input type="checkbox" id="filterThreat" onchange="renderCatalog()" />
           <span>⚠️ Solo amenazadas (EN / VU)</span>
         </label>
       </div>
 
+      <div class="visual-filters" style="margin-top:0;">
+        <div class="color-filter-group">
+          <span class="filter-label">Tipo de hoja:</span>
+          <div id="leafCanvasBar" class="leaf-bar"></div>
+        </div>
+      </div>
+
       <div class="filters-bar">
+
         <input type="text" id="searchInput" placeholder="🔍 Buscar por nombre, científico o rasgo..." oninput="renderCatalog()" />
         <select id="filterZona" onchange="renderCatalog()">
           <option value="">Todas las zonas / hábitats</option>
@@ -276,6 +282,26 @@
       <label class="hint">Tu correo (opcional, por si deseas respuesta)</label>
       <input type="email" id="fbCorreo" placeholder="tu-correo@ejemplo.com" />
       <button class="btn-primary full" onclick="sendFeedbackMail()">✈️ Enviar correo</button>
+    </div>
+  </div>
+
+    <!-- MODAL QUIZ BOTÁNICO -->
+  <div id="modalQuiz" class="modal">
+    <div class="modal-box small">
+      <button class="close-btn" onclick="closeModal('modalQuiz')">✕</button>
+      <h3 class="modal-title">🎯 Entrenador Botánico</h3>
+      <p id="quizScore" class="hint">Aciertos: 0 / 0</p>
+      <img id="quizImg" style="width:100%;height:230px;object-fit:contain;background:#120b08;border-radius:10px;" />
+      <p id="quizPrompt" style="font-weight:700;font-size:14px;">¿Qué especie es esta?</p>
+      <div id="quizOptions" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL RADAR GPS Y REGLA BOTÁNICA -->
+  <div id="modalExtra" class="modal">
+    <div class="modal-box">
+      <button class="close-btn" onclick="closeModal('modalExtra')">✕</button>
+      <div id="extraModalContent"></div>
     </div>
   </div>
 
