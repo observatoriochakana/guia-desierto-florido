@@ -49,13 +49,11 @@
           <div id="notebookStats" class="stats-box" style="margin-top:10px;padding:10px 14px;"></div>
         </div>
 
-                <div class="hero-btns">
-          <button class="btn-primary" onclick="openCameraScanner()">📷 Escáner Cámara</button>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="openUnifiedIdentifier('cam')">📷 Identificador / Escáner</button>
           <button class="btn-primary" onclick="downloadAllOffline()" id="btnOfflineSync">📥 Descargar Offline (78)</button>
           <button class="btn-outline-accent" onclick="startGuidedTour()">▶️ Ruta Guiada</button>
-          <button class="btn-outline-accent" onclick="openIdentifier()">🧭 Identificador</button>
           <button id="btnCompareBar" class="btn-panel" onclick="openComparator()">⚖️ Comparar (<span id="compareCount">0</span>)</button>
-
         </div>
 
       <div id="categoryPills" class="pills-row"></div>
@@ -159,36 +157,53 @@
     </div>
   </div>
 
-  <!-- MODAL IDENTIFICADOR RÁPIDO (3 PASOS) -->
-  <div id="modalIdentificador" class="modal">
-    <div class="modal-box small">
-      <button class="close-btn" onclick="closeModal('modalIdentificador')">✕</button>
-      <h3 class="modal-title">🧭 Identificador de Campo</h3>
-      <p class="hint">Responde estos 3 rasgos para filtrar las especies probables:</p>
-      <label class="hint">1. Color principal de la flor:</label>
-      <select id="idColor">
-        <option value="">Cualquier color</option>
-        <option value="Amarillo">Amarillo</option>
-        <option value="Magenta / Rosado">Magenta / Rosado</option>
-        <option value="Azul / Celeste / Violeta">Azul / Celeste / Violeta</option>
-        <option value="Blanco">Blanco</option>
-        <option value="Rojo / Naranjo">Rojo / Naranjo</option>
-      </select>
-      <label class="hint">2. Porte o tipo de planta:</label>
-      <select id="idTipo">
-        <option value="">Cualquier porte</option>
-        <option value="Hierbas">Hierba / Bulbosa / Rastrera</option>
-        <option value="Arbustos">Arbusto leñoso</option>
-        <option value="Cactus">Cactus espinoso</option>
-      </select>
-      <label class="hint">3. Entorno donde la observas:</label>
-      <select id="idZona">
-        <option value="">Cualquier entorno</option>
-        <option value="Costa / Dunas">Playa, dunas o borde costero</option>
-        <option value="Llanos / Quebradas">Llanos interiores o quebradas</option>
-        <option value="Cordillera / Altura">Zonas altas / Precordillera</option>
-      </select>
-      <button class="btn-primary full" onclick="applyIdentifier()">Ver especies coincidentes</button>
+  <!-- MODAL UNIFICADO: ESCÁNER CÁMARA + IDENTIFICADOR -->
+  <div id="modalCamara" class="modal">
+    <div class="modal-box large">
+      <button class="close-btn" onclick="closeCameraScanner()">✕</button>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+        <button class="pill active" id="tabIdCam" onclick="switchIdTab('cam')">📷 Escáner Cámara en Vivo</button>
+        <button class="pill" id="tabIdManual" onclick="switchIdTab('manual')">🧭 Identificador por Rasgos</button>
+      </div>
+
+      <div id="paneIdCam">
+        <p class="hint" style="margin-bottom:10px;">Apunta la cámara a la flor (detecta el color en el círculo central) o elige un color:</p>
+        <div class="detail-split">
+          <div>
+            <video id="cameraFeed" autoplay playsinline style="width:100%;max-height:350px;background:#000;border-radius:12px;object-fit:cover;"></video>
+            <div id="camColorBar" class="color-dots" style="margin-top:10px;"></div>
+          </div>
+          <div id="camMatches" style="max-height:390px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+        </div>
+      </div>
+
+      <div id="paneIdManual" style="display:none;max-width:460px;">
+        <p class="hint" style="margin-bottom:10px;">Selecciona los rasgos observados en terreno para filtrar el catálogo:</p>
+        <label class="hint">1. Color principal de la flor:</label>
+        <select id="idColor" style="margin-bottom:10px;">
+          <option value="">Cualquier color</option>
+          <option value="Amarillo">Amarillo</option>
+          <option value="Magenta / Rosado">Magenta / Rosado</option>
+          <option value="Azul / Celeste / Violeta">Azul / Celeste / Violeta</option>
+          <option value="Blanco">Blanco</option>
+          <option value="Rojo / Naranjo">Rojo / Naranjo</option>
+        </select>
+        <label class="hint">2. Porte o tipo de planta:</label>
+        <select id="idTipo" style="margin-bottom:10px;">
+          <option value="">Cualquier porte</option>
+          <option value="Hierbas">Hierba / Bulbosa / Rastrera</option>
+          <option value="Arbustos">Arbusto leñoso</option>
+          <option value="Cactus">Cactus espinoso</option>
+        </select>
+        <label class="hint">3. Entorno donde la observas:</label>
+        <select id="idZona" style="margin-bottom:12px;">
+          <option value="">Cualquier entorno</option>
+          <option value="Costa / Dunas">Playa, dunas o borde costero</option>
+          <option value="Llanos / Quebradas">Llanos interiores o quebradas</option>
+          <option value="Cordillera / Altura">Zonas altas / Precordillera</option>
+        </select>
+        <button class="btn-primary full" onclick="applyIdentifier()">Ver especies coincidentes</button>
+      </div>
     </div>
   </div>
 
@@ -235,22 +250,6 @@
         <button class="btn-danger" onclick="clearDatabase()">🗑️ Restaurar Base Original</button>
       </div>
       <p id="panelStatus" class="status-msg"></p>
-    </div>
-  </div>
-
-    <!-- MODAL ESCÁNER VISUAL CON CÁMARA -->
-  <div id="modalCamara" class="modal">
-    <div class="modal-box large">
-      <button class="close-btn" onclick="closeCameraScanner()">✕</button>
-      <h3 class="modal-title">📷 Escáner Visual de Terreno</h3>
-      <p class="hint" style="margin-bottom:10px;">Enfoca la flor y filtra por color para comparar en vivo con la guía:</p>
-      <div class="detail-split">
-        <div>
-          <video id="cameraFeed" autoplay playsinline style="width:100%;max-height:360px;background:#000;border-radius:12px;object-fit:cover;"></video>
-          <div id="camColorBar" class="color-dots" style="margin-top:10px;"></div>
-        </div>
-        <div id="camMatches" style="max-height:400px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
-      </div>
     </div>
   </div>
 

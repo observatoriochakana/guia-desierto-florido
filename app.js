@@ -376,13 +376,31 @@ function openComparator() {
   openModal('modalComparador');
 }
 
-function openIdentifier() { openModal('modalIdentificador'); }
+function openUnifiedIdentifier(tab = 'cam') {
+  openModal('modalCamara');
+  switchIdTab(tab);
+}
+
+function switchIdTab(tab) {
+  const isCam = tab === 'cam';
+  document.getElementById('paneIdCam').style.display = isCam ? 'block' : 'none';
+  document.getElementById('paneIdManual').style.display = isCam ? 'none' : 'block';
+  document.getElementById('tabIdCam').classList.toggle('active', isCam);
+  document.getElementById('tabIdManual').classList.toggle('active', !isCam);
+  if (isCam) {
+    openCameraScanner();
+  } else {
+    if (camTimer) { clearInterval(camTimer); camTimer = null; }
+    if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
+  }
+}
+
 function applyIdentifier() {
   const c = document.getElementById('idColor').value, t = document.getElementById('idTipo').value, z = document.getElementById('idZona').value;
-  if (c) setColor(c); else setColor('Todos');
-  if (t) setCategory(t); else setCategory('Todas');
+  setColor(c || 'Todos');
+  setCategory(t || 'Todas');
   document.getElementById('filterZona').value = z;
-  closeModal('modalIdentificador');
+  closeCameraScanner();
   renderCatalog();
 }
 
@@ -717,7 +735,7 @@ function sendFeedbackMail() {
   const cuerpo = `${texto}${correo ? `\n\nCorreo de contacto: ${correo}` : ''}`;
   const subject = encodeURIComponent('Guía Desierto Florido — Comentario / Sugestión');
   const body = encodeURIComponent(cuerpo);
-  window.location.href = `mailto:edicioneschakana@https://gmail.com{subject}&body=${body}`;
+  window.location.href = `mailto:edicioneschakana@gmail.com{subject}&body=${body}`;
   closeModal('modalFeedback');
   showToast('✉️ Abriendo tu aplicación de correo...');
 }
