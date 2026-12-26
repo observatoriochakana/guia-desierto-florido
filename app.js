@@ -312,6 +312,9 @@ function renderCatalog() {
   if (filteredList.some(s => s.matchScore !== null && s.matchScore !== undefined)) {
     filteredList.sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
   }
+    if (sortMode === 'com') filteredList.sort((a, b) => a.com.localeCompare(b.com, 'es'));
+  else if (sortMode === 'sci') filteredList.sort((a, b) => a.sci.localeCompare(b.sci, 'es'));
+
   document.getElementById('catalogCount').textContent = `${filteredList.length} especies mostradas`;
   const grid = document.getElementById('speciesGrid');
   if (isListView) {
@@ -1017,5 +1020,12 @@ function startSlopeCompass() {
   }, { once: true });
 }
 
+let sortMode = 'default';
+function setSortMode(mode) {
+  sortMode = sortMode === mode ? 'default' : mode;
+  document.getElementById('btnSortCom')?.classList.toggle('active', sortMode === 'com');
+  document.getElementById('btnSortSci')?.classList.toggle('active', sortMode === 'sci');
+  renderCatalog();
+}
 
 window.addEventListener('DOMContentLoaded', initApp);

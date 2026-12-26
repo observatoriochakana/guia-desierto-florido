@@ -103,9 +103,13 @@
         </select>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
         <p id="catalogCount" class="count-text" style="margin:0;">78 especies mostradas</p>
-        <button class="btn-panel" id="btnToggleView" onclick="toggleCatalogView()">📋 Vista Lista Rápida</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-panel" id="btnSortCom" onclick="setSortMode('com')">🔤 Nombre Común A–Z</button>
+          <button class="btn-panel" id="btnSortSci" onclick="setSortMode('sci')">🔬 Científico A–Z</button>
+          <button class="btn-panel" id="btnToggleView" onclick="toggleCatalogView()">📋 Vista Lista Rápida</button>
+        </div>
       </div>
 
       <p id="catalogCount" class="count-text">Cargando especies...</p>
