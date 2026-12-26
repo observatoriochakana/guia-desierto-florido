@@ -133,7 +133,10 @@
 
   <footer class="footer">
     <span>© 2026 Ediciones Chakana, Valle de Elqui, Chile</span>
-    <button class="btn-panel" onclick="openPanelAuth()">🔒 Mi panel</button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <button class="btn-panel" onclick="openFeedbackModal()">💬 Reportar un problema o dar sugestión</button>
+      <button class="btn-panel" onclick="openPanelAuth()">🔒 Mi panel</button>
+    </div>
   </footer>
 
   <!-- MODAL FICHA CON LUPA Y NAVEGACIÓN -->
@@ -262,6 +265,20 @@
     </div>
   </div>
   <div id="toastBox" class="toast-box"></div>
+
+    <!-- MODAL REPORTAR PROBLEMA O SUGESTIÓN -->
+  <div id="modalFeedback" class="modal">
+    <div class="modal-box small">
+      <button class="close-btn" onclick="closeModal('modalFeedback')">✕</button>
+      <h3 class="modal-title">💬 Reportar problema o sugestión</h3>
+      <p class="hint">Tu comentario ayuda a mejorar Guía Desierto Florido (edicioneschakana@gmail.com)</p>
+      <label class="hint">Describe el problema o tu idea</label>
+      <textarea id="fbTexto" rows="4">Problema o sugestión: </textarea>
+      <label class="hint">Tu correo (opcional, por si deseas respuesta)</label>
+      <input type="email" id="fbCorreo" placeholder="tu-correo@ejemplo.com" />
+      <button class="btn-primary full" onclick="sendFeedbackMail()">✈️ Enviar correo</button>
+    </div>
+  </div>
 
   <script src="./app.js"></script>
 </body>

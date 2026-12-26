@@ -703,4 +703,23 @@ function closeCameraScanner() {
   closeModal('modalCamara');
 }
 
+function openFeedbackModal() {
+  document.getElementById('fbTexto').value = 'Problema o sugestión: ';
+  document.getElementById('fbCorreo').value = '';
+  openModal('modalFeedback');
+  setTimeout(() => document.getElementById('fbTexto').focus(), 100);
+}
+
+function sendFeedbackMail() {
+  const texto = document.getElementById('fbTexto').value.trim();
+  const correo = document.getElementById('fbCorreo').value.trim();
+  if (!texto || texto === 'Problema o sugestión:') return showToast('✏️ Escribe tu comentario antes de enviar');
+  const cuerpo = `${texto}${correo ? `\n\nCorreo de contacto: ${correo}` : ''}`;
+  const subject = encodeURIComponent('Guía Desierto Florido — Comentario / Sugestión');
+  const body = encodeURIComponent(cuerpo);
+  window.location.href = `mailto:edicioneschakana@https://gmail.com{subject}&body=${body}`;
+  closeModal('modalFeedback');
+  showToast('✉️ Abriendo tu aplicación de correo...');
+}
+
 window.addEventListener('DOMContentLoaded', initApp);
