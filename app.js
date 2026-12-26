@@ -807,13 +807,35 @@ function openQuizModal() { openModal('modalQuiz'); nextQuizQuestion(); }
 function nextQuizQuestion() {
   const correct = speciesList[Math.floor(Math.random() * speciesList.length)];
   const opts = [correct, ...speciesList.filter(x => x.id !== correct.id).sort(() => 0.5 - Math.random()).slice(0, 3)].sort(() => 0.5 - Math.random());
+  const pct = quizTotal ? Math.round((quizOk / quizTotal) * 100) : 0;
   document.getElementById('quizImg').src = getSpeciesPhoto(correct);
-  document.getElementById('quizScore').textContent = `Aciertos: ${quizOk} / ${quizTotal}`;
-  document.getElementById('quizOptions').innerHTML = opts.map(o => `<button class="btn-panel" style="text-align:left;" onclick="answerQuiz('${o.id}','${correct.id}')">${o.com} (<i>${o.sci}</i>)</button>`).join('');
+  document.getElementById('quizScore').textContent = `Aciertos: ${quizOk} / ${quizTotal} (${pct}%)`;
+  const vu = document.getElementById('quizVuFill');
+  if (vu) vu.style.width = pct + '%';
+  document.getElementById('quizOptions').innerHTML = opts.map(o => `<button class="btn-panel quiz-opt" data-id="${o.id}" style="text-align:left;" onclick="answerQuiz('${o.id}','${correct.id}')">${o.com} (<i>${o.sci}</i>)</button>`).join('');
 }
+
 function answerQuiz(sel, cor) {
-  quizTotal++; if (sel === cor) { quizOk++; showToast('🎉 ¡Correcto!'); } else showToast('❌ Incorrecto, sigue practicando');
-  nextQuizQuestion();
+  const btns = document.querySelectorAll('.quiz-opt');
+  if (btns[0]?.disabled) return;
+  btns.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.id === cor) { b.style.background = '#2f855a'; b.style.borderColor = '#48bb78'; b.style.color = '#fff'; }
+    else if (b.dataset.id === sel) { b.style.background = '#9b2c2c'; b.style.borderColor = '#f56565'; b.style.color = '#fff'; }
+  });
+  quizTotal++;
+  const corSp = speciesList.find(x => x.id === cor);
+  if (sel === cor) {
+    quizOk++;
+    showToast('🎉 ¡Correcto!');
+  } else {
+    showToast(`❌ Era: ${corSp?.com} (${corSp?.sci})`);
+  }
+  const pct = Math.round((quizOk / quizTotal) * 100);
+  document.getElementById('quizScore').textContent = `Aciertos: ${quizOk} / ${quizTotal} (${pct}%)`;
+  const vu = document.getElementById('quizVuFill');
+  if (vu) vu.style.width = pct + '%';
+  setTimeout(nextQuizQuestion, sel === cor ? 900 : 1900);
 }
 
 function createSocialCard(id) {

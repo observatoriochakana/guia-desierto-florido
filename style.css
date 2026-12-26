@@ -250,3 +250,12 @@ body.sun-mode .card-sci { color: #b83725; }
 .gloss-badge { display: inline-block; color: #f4a261; font-weight: 800; font-size: 13px; margin-bottom: 3px; }
 body.sun-mode .gloss-badge { color: #b83725; }
 .gloss-item p { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 0; }
+
+.vu-meter {
+  height: 12px; background: #120b08; border: 1px solid var(--border); border-radius: 6px;
+  overflow: hidden; margin-bottom: 6px; position: relative;
+}
+.vu-fill {
+  height: 100%; transition: width 0.35s ease;
+  background: linear-gradient(90deg, #ef4444 0%, #facc15 55%, #22c55e 100%);
+}
