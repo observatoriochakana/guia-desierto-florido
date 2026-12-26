@@ -753,7 +753,7 @@ function closeCameraScanner() {
 }
 
 function openFeedbackModal() {
-  document.getElementById('fbTexto').value = 'Problema o sugestión: ';
+  document.getElementById('fbTexto').value = '';
   document.getElementById('fbCorreo').value = '';
   openModal('modalFeedback');
   setTimeout(() => document.getElementById('fbTexto').focus(), 100);
@@ -762,11 +762,11 @@ function openFeedbackModal() {
 function sendFeedbackMail() {
   const texto = document.getElementById('fbTexto').value.trim();
   const correo = document.getElementById('fbCorreo').value.trim();
-  if (!texto || texto === 'Problema o sugestión:') return showToast('✏️ Escribe tu comentario antes de enviar');
-  const cuerpo = `${texto}${correo ? `\n\nCorreo de contacto: ${correo}` : ''}`;
+  if (!texto) return showToast('✏️ Escribe tu comentario antes de enviar');
+  const cuerpo = `Problema o sugestión: ${texto}${correo ? `\n\nCorreo de contacto: ${correo}` : ''}`;
   const subject = encodeURIComponent('Guía Desierto Florido — Comentario / Sugestión');
   const body = encodeURIComponent(cuerpo);
-  window.location.href = `mailto:edicioneschakana@gmail.com?subject=${subject}&body=${body}`;
+  window.location.href = 'mailto:edicioneschakana@gmail.com' + '?subject=' + subject + '&body=' + body;
   closeModal('modalFeedback');
   showToast('✉️ Abriendo tu aplicación de correo...');
 }
