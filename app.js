@@ -668,7 +668,7 @@ function showToast(msg) {
   el.className = 'toast';
   el.textContent = msg;
   box.appendChild(el);
-  setTimeout(() => el.remove(), 3400);
+  setTimeout(() => el.remove(), 5000);
 }
 
 function openPanelAuth() {
@@ -835,7 +835,7 @@ function answerQuiz(sel, cor) {
   document.getElementById('quizScore').textContent = `Aciertos: ${quizOk} / ${quizTotal} (${pct}%)`;
   const vu = document.getElementById('quizVuFill');
   if (vu) vu.style.width = pct + '%';
-  setTimeout(nextQuizQuestion, sel === cor ? 900 : 1900);
+  setTimeout(nextQuizQuestion, sel === cor ? 1000 : 5000);
 }
 
 function createSocialCard(id) {
