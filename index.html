@@ -62,18 +62,15 @@
       <div id="categoryPills" class="pills-row"></div>
       <div id="subcategoryPills" class="pills-row sub-pills"></div>
 
-      <!-- FILTRO POR COLOR DE FLOR Y ZONA -->
+      <div class="visual-filters">
+        <div class="color-filter-group">
+          <span class="filter-label">Color de flor:</span>
+          <div id="colorPills" class="color-dots"></div>
+        </div>
         <label class="toggle-threat">
           <input type="checkbox" id="filterThreat" onchange="renderCatalog()" />
           <span>⚠️ Solo amenazadas (EN / VU)</span>
         </label>
-      </div>
-
-      <div class="visual-filters" style="margin-top:0;">
-        <div class="color-filter-group">
-          <span class="filter-label">Tipo de hoja:</span>
-          <div id="leafCanvasBar" class="leaf-bar"></div>
-        </div>
       </div>
 
       <div class="filters-bar">
