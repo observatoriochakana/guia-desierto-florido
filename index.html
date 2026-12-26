@@ -26,11 +26,14 @@
       <span class="brand-badge">EDICIONES CHAKANA</span>
       <h1>Desierto Florido</h1>
     </div>
-    <nav class="nav-links">
+
+        <nav class="nav-links">
       <button class="nav-btn active" data-tab="catalogo" onclick="switchTab('catalogo')">Catálogo</button>
       <button class="nav-btn" data-tab="avistamientos" onclick="switchTab('avistamientos')">Avistamientos</button>
       <button class="nav-btn" data-tab="guia" onclick="switchTab('guia')">La Guía</button>
+      <button class="nav-btn" data-tab="bibliografia" onclick="switchTab('bibliografia')">📚 Bibliografía</button>
     </nav>
+
     <div class="top-actions">
       <span id="offlineBadge" class="status-pill online">● En línea</span>
       <button class="btn-panel" onclick="toggleSunMode()" id="btnSun" title="Modo alto contraste para sol directo">☀️ Sol</button>
@@ -137,6 +140,37 @@
         </div>
       </div>
     </section>
+
+        <!-- VISTA 5: BIBLIOGRAFÍA CIENTÍFICA Y EDITORIAL -->
+    <section id="view-bibliografia" class="view">
+      <h2 class="page-title">Bibliografía y Fuentes Botánicas</h2>
+      <p class="subtitle">Referencias taxonómicas, florísticas y de conservación utilizadas en esta guía</p>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <h4>📖 Floras Regionales y Guías de Campo</h4>
+          <ul>
+            <li><b>Squeo, F. A., Arancio, G. & Gutiérrez, J. R. (Eds.) (2001).</b> <i>Libro Rojo de la Flora Nativa y de los Sitios Prioritarios para su Conservación: Región de Coquimbo.</i> Ediciones Universidad de La Serena.</li>
+            <li><b>Squeo, F. A., Arancio, G. & Gutiérrez, J. R. (Eds.) (2008).</b> <i>Libro Rojo de la Flora Nativa y de los Sitios Prioritarios para su Conservación: Región de Atacama.</i> Ediciones Universidad de La Serena.</li>
+            <li><b>Riedemann, P., Aldunate, G. & Teillier, S. (2006).</b> <i>Flora Nativa de Valor Ornamental: Identificación y Propagación. Chile, Zona Norte.</i> Corporación Jardín Botánico Chagual.</li>
+            <li><b>Hoffmann, A. (1998).</b> <i>Flora Silvestre de Chile: Zona Central y Norte.</i> Ediciones Fundación Claudio Gay.</li>
+            <li><b>Muñoz-Schick, M. & Moreira-Muñoz, A. (2003).</b> <i>Alstroemerias de Chile: Diversidad, Distribución y Conservación.</i> Taller La Era.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h4>🔬 Taxonomía, Cactáceas y Conservación</h4>
+          <ul>
+            <li><b>Rodríguez, R., Marticorena, C., Alarcón, D., et al. (2018).</b> <i>Catálogo de las plantas vasculares de Chile.</i> Gayana Botánica, 75(1), 1–430.</li>
+            <li><b>Zuloaga, F. O., Morrone, O. & Belgrano, M. J. (2008).</b> <i>Catálogo de las Plantas Vasculares del Cono Sur.</i> Missouri Botanical Garden Press.</li>
+            <li><b>Guerrero, P. C., Walter, H. E., et al. (2019).</b> <i>Cactáceas Endémicas de Chile: Taxonomía, Ecología y Conservación (Copiapoa, Eriosyce, Miqueliopuntia).</i></li>
+            <li><b>Ministerio del Medio Ambiente de Chile (MMA).</b> <i>Reglamento de Clasificación de Especies Silvestres según Estado de Conservación (RCE — DS N° 29/2011).</i></li>
+            <li><b>Ediciones Chakana (2026).</b> <i>Archivo Fotográfico y Registros de Campo: Desierto Florido, Coquimbo, Valle de Elqui y Atacama.</i></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="footer">
