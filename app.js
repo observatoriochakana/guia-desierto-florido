@@ -24,6 +24,21 @@ const BOTANICAL_GLOSSARY = {
   'alóctona': 'Especie introducida desde otra región fuera de su hábitat natural.'
 };
 
+Object.assign(BOTANICAL_GLOSSARY, {
+  'endémica': 'Especie que crece de forma natural exclusivamente en una región o país determinado (como Chile o Atacama).',
+  'suculenta': 'Planta con hojas, tallos o raíces engrosadas y carnosas que almacenan agua para resistir la sequía.',
+  'bulbo': 'Órgano subterráneo de reserva formado por capas carnosas que permite a la planta brotar tras las lluvias.',
+  'rizoma': 'Tallo subterráneo horizontal que almacena nutrientes y emite brotes hacia la superficie.',
+  'tuberosa': 'Raíz o tallo engrosado bajo tierra especializado en acumular agua y reservas energéticas.',
+  'capítulo': 'Inflorescencia compacta formada por muchas flores diminutas agrupadas sobre una base común (típica de margaritas).',
+  'umbela': 'Conjunto de flores cuyos pedicelos nacen desde un mismo punto del tallo, como las varillas de un paraguas.',
+  'estaminodios': 'Estambres estériles que han perdido la capacidad de producir polen y suelen verse como pétalos llamativos.',
+  'glandular': 'Provisto de pequeñas glándulas o pelos pegajosos que secretan resinas protectoras contra el sol y herbívoros.',
+  'divaricadas': 'Ramas que se abren y extienden en ángulos muy abiertos, formando matorrales intrincados.',
+  'semiparásito': 'Planta que realiza fotosíntesis, pero se conecta a las raíces de otras plantas vecinas para obtener agua y sales.',
+  'escorpioides': 'Inflorescencia enrollada en espiral en su extremo, similar a la cola de un escorpión (típica de Boraginaceae).'
+});
+
 const DEFAULT_SPECIES = [];
 DEFAULT_SPECIES.push(
   { sci: "Adesmia microphylla", com: "Palhuén", fam: "Fabaceae", rawCat: "Arbusto nativo / Endémica", est: "Preocupación menor (LC)", desc: "Arbusto espinoso con pequeñas hojas compuestas y flores de color amarillo brillante con líneas rojizas." },
