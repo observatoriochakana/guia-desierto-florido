@@ -113,11 +113,13 @@
         <div>
           <h2 class="page-title">Muro de Avistamientos</h2>
           <p class="subtitle">Reportes en terreno con GPS offline y nuevas especies descubiertas</p>
-        </div>
         <div class="hero-btns">
-          <button class="btn-outline-accent" onclick="exportNotebookExcel()">📥 Exportar Bitácora (.xlsx)</button>
+          <button class="btn-outline-accent" onclick="exportNotebookExcel()">📥 Bitácora (.xlsx)</button>
+          <button class="btn-panel" onclick="exportSightingsShare()">📤 Compartir Ruta (.json)</button>
+          <label class="btn-panel" style="cursor:pointer;">📥 Importar Ruta<input type="file" accept=".json" onchange="importSightingsShare(event)" style="display:none;" /></label>
           <button class="btn-primary" onclick="openSightingFor('')">📍 Reportar especie no listada</button>
         </div>
+
       </div>
             <div id="sightingsMap" style="height:360px;border-radius:14px;border:1px solid var(--border);margin:14px 0;z-index:1;"></div>
       <div id="sightingsList" class="sightings-grid"></div>
@@ -309,6 +311,18 @@
           <input type="file" id="multiPhotoUploader" multiple accept="image/*" onchange="handlePhotosUpload(event)" style="margin-top:8px;" />
         </div>
       </div>
+
+            <div class="panel-card" style="margin-bottom:14px;">
+        <h4>3. Auditoría y Editor Rápido de Especies</h4>
+        <select id="panelEditSelect" onchange="loadSpeciesToEditor()"></select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" id="editCom" placeholder="Nombre común" />
+          <input type="text" id="editEst" placeholder="Estado de conservación" />
+        </div>
+        <textarea id="editDesc" rows="2" placeholder="Descripción botánica..."></textarea>
+        <button class="btn-outline-accent" onclick="saveSpeciesEdit()">💾 Guardar Cambios en Ficha</button>
+      </div>
+
       <div class="panel-actions">
         <button class="btn-primary" onclick="exportFullBackup()">💾 Exportar Respaldo (.json)</button>
         <button class="btn-danger" onclick="clearDatabase()">🗑️ Restaurar Base Original</button>

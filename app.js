@@ -304,7 +304,8 @@ function renderCatalog() {
     if (fam && s.fam !== fam) return false;
     if (est && !s.est.toLowerCase().includes(est.toLowerCase())) return false;
     if (onlyThreat && !s.est.includes('(EN)') && !s.est.includes('(VU)')) return false;
-    if (q && !normalizeKey(s.com + s.sci + s.desc + s.zona).includes(q)) return false;
+    const synTarget = Object.entries(LOCAL_SYNONYMS).find(([k]) => q && normalizeKey(k).includes(q))?.[1] || '';
+    if (q && !normalizeKey(s.com + s.sci + s.desc + s.zona + synTarget).includes(q)) return false;
     return true;
   });
 
@@ -680,6 +681,7 @@ function submitPanelAuth() {
   if (document.getElementById('authPassInput').value === ADMIN_PASS) {
     closeModal('modalAuth');
     openModal('modalPanel');
+    populatePanelEditor();
   } else {
     showToast('❌ Clave incorrecta');
   }
@@ -851,6 +853,64 @@ function openNearbyRadar() {
   }, () => {
     document.getElementById('radarResults').innerHTML = HOTSPOTS.map(h => `<div class="stats-box" style="margin-bottom:8px;"><b>📍 ${h.name}</b><br><span class="hint">${h.info}</span></div>`).join('');
   }, { timeout: 4000 });
+}
+
+const LOCAL_SYNONYMS = {
+  'doquilla': 'Cistanthe grandiflora', 'pata de guanaco': 'Cistanthe grandiflora',
+  'huilli': 'Leucocoryne', 'cebollin': 'Leucocoryne',
+  'carbon': 'Cordia decandra', 'cartucho': 'Argylia radiata', 'flor del jote': 'Argylia radiata',
+  'garra de leon': 'Bomarea ovallei', 'manito de leon': 'Bomarea ovallei',
+  'oreja de zorro': 'Aristolochia chilensis', 'soldadito': 'Tropaeolum tricolor',
+  'sandillon': 'Eriosyce aurata', 'quisco': 'Leucostele chiloensis'
+};
+
+function exportSightingsShare() {
+  if (!sightingsList.length) return showToast('📍 No hay avistamientos para exportar');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(sightingsList, null, 2)], { type: 'application/json' }));
+  a.download = `Ruta_Desierto_Florido_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  showToast('📤 Archivo de ruta grupal descargado');
+}
+
+async function importSightingsShare(e) {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const imported = JSON.parse(await file.text());
+    let added = 0;
+    for (const item of imported) {
+      if (!sightingsList.some(x => x.id === item.id)) {
+        await dbPut('sightings', item); sightingsList.unshift(item); added++;
+      }
+    }
+    renderSightings(); renderMap();
+    showToast(`✅ ${added} avistamientos del grupo importados al mapa`);
+  } catch (_) { showToast('❌ Archivo de ruta no válido'); }
+}
+
+function populatePanelEditor() {
+  const sel = document.getElementById('panelEditSelect'); if (!sel) return;
+  sel.innerHTML = speciesList.map(s => `<option value="${s.id}">${s.com} (${s.sci}) — [${s.est}]</option>`).join('');
+  loadSpeciesToEditor();
+}
+
+function loadSpeciesToEditor() {
+  const s = speciesList.find(x => x.id === document.getElementById('panelEditSelect')?.value);
+  if (!s) return;
+  document.getElementById('editCom').value = s.com;
+  document.getElementById('editEst').value = s.est;
+  document.getElementById('editDesc').value = s.desc;
+}
+
+async function saveSpeciesEdit() {
+  const s = speciesList.find(x => x.id === document.getElementById('panelEditSelect')?.value);
+  if (!s) return;
+  s.com = document.getElementById('editCom').value.trim() || s.com;
+  s.est = document.getElementById('editEst').value.trim() || s.est;
+  s.desc = document.getElementById('editDesc').value.trim() || s.desc;
+  await dbPut('species', s);
+  renderCatalog();
+  showToast(`✅ Ficha de "${s.com}" actualizada offline`);
 }
 
 window.addEventListener('DOMContentLoaded', initApp);
