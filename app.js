@@ -887,26 +887,10 @@ function openRulerModal() {
   openModal('modalExtra');
 }
 
-function openNearbyRadar() {function openNearbyRadar() {
+function openNearbyRadar() {
   document.getElementById('extraModalContent').innerHTML = `<h3 class="modal-title">📡 Radar de Cercanía Offline</h3><div id="compassBox" class="stats-box" style="margin:10px 0;">🧭 <b>Brújula de Ladera:</b> Mueve el teléfono para detectar exposición Norte/Sur</div><p class="hint">Calculando distancia desde tu GPS actual...</p><div id="radarResults" style="margin-top:12px;"></div>`;
   openModal('modalExtra');
   startSlopeCompass();
-  navigator.geolocation?.getCurrentPosition((p) => {
-    const { latitude: lat1, longitude: lon1 } = p.coords;
-    const dists = HOTSPOTS.map(h => {
-      const d = Math.round(111.32 * Math.hypot(h.lat - lat1, (h.lng - lon1) * Math.cos(lat1 * Math.PI / 180)));
-      return { ...h, km: d };
-    }).sort((a, b) => a.km - b.km);
-    document.getElementById('radarResults').innerHTML = dists.map(d => `<div class="stats-box" style="margin-bottom:8px;"><b>📍 ${d.name}</b> — <span style="color:#68d391;font-weight:700;">a ${d.km} km</span><br><span class="hint">${d.info}</span></div>`).join('');
-  }, () => {
-    document.getElementById('radarResults').innerHTML = HOTSPOTS.map(h => `<div class="stats-box" style="margin-bottom:8px;"><b>📍 ${h.name}</b><br><span class="hint">${h.info}</span></div>`).join('');
-  }, { timeout: 4000 });
-}
-
-  document.getElementById('extraModalContent').innerHTML = `<h3 class="modal-title">📡 Radar de Cercanía Offline</h3><p class="hint">Calculando distancia desde tu GPS actual a las zonas de floración...</p><div id="radarResults" style="margin-top:12px;"></div>`;
-  openModal('modalExtra');
-  <div id="compassBox" class="stats-box" style="margin-bottom:10px;">🧭 <b>Brújula de Ladera:</b> Mueve el teléfono para detectar exposición Norte/Sur</div>
-startSlopeCompass();
   navigator.geolocation?.getCurrentPosition((p) => {
     const { latitude: lat1, longitude: lon1 } = p.coords;
     const dists = HOTSPOTS.map(h => {
