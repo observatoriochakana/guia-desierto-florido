@@ -510,7 +510,18 @@ function renderSightings() {
 }
 
 function renderGlossary() {
-  document.getElementById('glossaryList').innerHTML = Object.entries(BOTANICAL_GLOSSARY).map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('');
+  const box = document.getElementById('glossaryList');
+  if (!box) return;
+  const q = normalizeKey(document.getElementById('glossarySearch')?.value || '');
+  const entries = Object.entries(BOTANICAL_GLOSSARY)
+    .sort((a, b) => a[0].localeCompare(b[0], 'es'))
+    .filter(([k, v]) => !q || normalizeKey(k + v).includes(q));
+
+  box.innerHTML = entries.map(([k, v]) => `
+    <div class="gloss-item">
+      <span class="gloss-badge">${k.charAt(0).toUpperCase() + k.slice(1)}</span>
+      <p>${v}</p>
+    </div>`).join('');
 }
 
 function toggleSunMode() { document.body.classList.toggle('sun-mode'); }

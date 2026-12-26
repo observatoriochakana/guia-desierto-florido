@@ -124,19 +124,39 @@
 
     </section>
 
-    <!-- VISTA 4: SOBRE EL DESIERTO FLORIDO -->
+    <!-- VISTA 4: SOBRE EL DESIERTO FLORIDO Y GLOSARIO -->
     <section id="view-guia" class="view">
       <h2 class="page-title">Sobre el Desierto Florido y Glosario</h2>
-      <div class="info-grid">
-        <div class="info-text">
-          <h3>¿Qué es el Desierto Florido?</h3>
-          <p>Es el fenómeno en que el desierto de las regiones de Coquimbo y Atacama, en el norte de Chile, se cubre de flores silvestres tras años con lluvias invernales.</p>
-          <h3>Uso en Terreno (100% Offline)</h3>
-          <p>Utiliza el botón <b>☀️ Sol</b> para activar el modo de alto contraste bajo luz solar directa, el <b>🧭 Identificador Rápido</b> por rasgos y el <b>⚖️ Comparador</b> para distinguir especies similares.</p>
+      <p class="subtitle">Fenología, conservación en terreno y diccionario botánico ilustrado</p>
+
+      <div class="info-grid" style="align-items:start;">
+        <div class="info-text" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="info-card">
+            <h3>🌸 ¿Qué es el Desierto Florido?</h3>
+            <p>Es el fenómeno ecológico en que el desierto más árido del mundo, entre las regiones de Coquimbo y Atacama, despierta cubierto de flores silvestres tras lluvias invernales superiores a lo habitual (habitualmente entre 15 y 50 mm).</p>
+          </div>
+
+          <div class="info-card">
+            <h3>🌧️ ¿Cómo despiertan las plantas?</h3>
+            <p>Bajo la arena duermen dos estrategias de supervivencia: las <b>geófitas</b> (bulbos y rizomas como añañucas y huillis, que brotan incluso con lluvias moderadas) y el <b>banco de semillas anuales</b> (como patas de guanaco y suspiros, que germinan masivamente tras precipitaciones intensas).</p>
+          </div>
+
+          <div class="info-card">
+            <h3>🛡️ Ética y Conservación en Terreno</h3>
+            <ul>
+              <li><b>No pises las flores ni salgas de las huellas:</b> compactar el suelo destruye bulbos latentes para los próximos años.</li>
+              <li><b>Nunca cortes flores ni extraigas bulbos:</b> muchas especies son endémicas y están en categoría <i>Vulnerable</i> o <i>En Peligro</i>.</li>
+              <li><b>Uso 100% Offline:</b> presiona <b>📥 Offline (78)</b> con Wi-Fi antes de salir y usa <b>☀️ Sol</b> bajo luz directa.</li>
+            </ul>
+          </div>
         </div>
+
         <div class="info-card">
-          <h4>Glosario Botánico Rápido</h4>
-          <ul id="glossaryList"></ul>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <h4 style="font-size:17px;color:var(--accent);">📖 Glosario Botánico (A–Z)</h4>
+            <input type="text" id="glossarySearch" placeholder="🔍 Filtrar término..." oninput="renderGlossary()" style="max-width:200px;padding:6px 10px;" />
+          </div>
+          <div id="glossaryList" class="glossary-grid"></div>
         </div>
       </div>
     </section>

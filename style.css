@@ -244,3 +244,9 @@ body.sun-mode .card-sci { color: #b83725; }
 }
 .ruler-tick { flex: 1; border-left: 1px solid #000; height: 18px; font-size: 9px; padding-left: 2px; font-weight: 700; }
 .ruler-tick.cm { height: 38px; border-left: 2px solid #000; }
+
+.glossary-grid { display: flex; flex-direction: column; gap: 10px; max-height: 540px; overflow-y: auto; padding-right: 4px; }
+.gloss-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.gloss-badge { display: inline-block; color: #f4a261; font-weight: 800; font-size: 13px; margin-bottom: 3px; }
+body.sun-mode .gloss-badge { color: #b83725; }
+.gloss-item p { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 0; }
