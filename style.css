@@ -217,3 +217,16 @@ body.sun-mode .card-sci { color: #b83725; }
 
 #speciesGrid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important; gap: 18px !important; width: 100% !important; }
 #catalogCount { text-align: left !important; display: block !important; width: 100% !important; }
+
+.toast-box { position: fixed; bottom: 20px; right: 20px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--surface); color: var(--text); border-left: 4px solid var(--accent);
+  border: 1px solid var(--border); padding: 12px 16px; border-radius: 10px;
+  font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+.cam-wrap { position: relative; border-radius: 12px; overflow: hidden; }
+.cam-crosshair {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 54px; height: 54px; border: 3px dashed #facc15; border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgba(0,0,0,0.28); pointer-events: none;
+}

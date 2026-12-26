@@ -226,6 +226,10 @@ async function initApp() {
   renderSightings();
   renderNotebook();
   renderGlossary();
+    const sharedSci = new URLSearchParams(location.search).get('especie');
+  const sharedSp = sharedSci && speciesList.find((s) => s.sci.toLowerCase() === sharedSci.toLowerCase());
+  if (sharedSp) openSpecies(sharedSp.id);
+
 }
 
 function updateOnlineStatus() {
@@ -337,15 +341,16 @@ function openSpecies(id) {
           <p style="line-height:1.6;margin-bottom:18px;">${highlightGlossary(s.desc)}</p>
         </div>
         <div class="panel-actions">
-          <button class="btn-primary" onclick="openSightingFor('${s.id}')">📍 Reportar avistamiento</button>
+          <button class="btn-primary" onclick="openSightingFor('${s.id}')">📍 Reportar</button>
           <button class="btn-outline-accent" onclick="speakSpecies('${s.id}')">🔊 Escuchar</button>
+          <button class="btn-outline-accent" onclick="shareSpecies('${s.id}')">📤 Compartir</button>
           <button class="btn-outline-accent" onclick="toggleFound('${s.id}')">${found ? '✅ Registrada' : '☑️ Encontrada'}</button>
           <button class="btn-panel" onclick="window.print()">🖨️ PDF</button>
         </div>
-
       </div>
     </div>`;
   openModal('modalDetalle');
+  attachSwipe('detalleContent', () => openSpecies(nextId), () => openSpecies(prevId));
 }
 
 function toggleCompare(id) {
@@ -604,6 +609,96 @@ function filterCamMatches(color) {
 }
 
 function closeCameraScanner() {
+  if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
+  closeModal('modalCamara');
+}
+
+function showToast(msg) {
+  const box = document.getElementById('toastBox');
+  if (!box) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+}
+
+function openPanelAuth() {
+  document.getElementById('authPassInput').value = '';
+  openModal('modalAuth');
+  setTimeout(() => document.getElementById('authPassInput').focus(), 100);
+}
+
+function submitPanelAuth() {
+  if (document.getElementById('authPassInput').value === ADMIN_PASS) {
+    closeModal('modalAuth');
+    openModal('modalPanel');
+  } else {
+    showToast('❌ Clave incorrecta');
+  }
+}
+
+function shareSpecies(id) {
+  const s = speciesList.find((x) => x.id === id);
+  if (!s) return;
+  const url = `${location.origin}${location.pathname}?especie=${encodeURIComponent(s.sci)}`;
+  const text = `🌸 ${s.com} (${s.sci}) — Guía Desierto Florido, Ediciones Chakana`;
+  if (navigator.share) navigator.share({ title: s.com, text, url }).catch(() => {});
+  else { navigator.clipboard?.writeText(`${text}\n${url}`); showToast('🔗 Enlace de la ficha copiado al portapapeles'); }
+}
+
+function attachSwipe(elId, onLeft, onRight) {
+  const el = document.getElementById(elId);
+  let startX = 0;
+  el.ontouchstart = (e) => { startX = e.touches[0].clientX; };
+  el.ontouchend = (e) => {
+    const diff = startX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 55) diff > 0 ? onLeft() : onRight();
+  };
+}
+
+let camTimer = null;
+async function openCameraScanner() {
+  openModal('modalCamara');
+  const video = document.getElementById('cameraFeed');
+  if (!video.parentElement.classList.contains('cam-wrap')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'cam-wrap';
+    video.parentNode.insertBefore(wrap, video);
+    wrap.appendChild(video);
+    wrap.insertAdjacentHTML('beforeend', '<div class="cam-crosshair"></div>');
+  }
+  document.getElementById('camColorBar').innerHTML = `<span id="camDetectedLabel" class="filter-label">🎯 Detectando color...</span>` +
+    FLOWER_COLORS.map((c) => `<button class="color-dot" style="background:${c.hex}" title="${c.name}" onclick="filterCamMatches('${c.name}')"></button>`).join('');
+  filterCamMatches('Amarillo');
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = camStream;
+    startLiveColorDetector(video);
+  } catch (_) { showToast('📷 Activa el permiso de cámara para escanear en vivo'); }
+}
+
+function startLiveColorDetector(video) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 40; canvas.height = 40;
+  const ctx = canvas.getContext('2d');
+  camTimer = setInterval(() => {
+    if (video.readyState < 2) return;
+    ctx.drawImage(video, 0, 0, 40, 40);
+    const [r, g, b] = ctx.getImageData(20, 20, 1, 1).data;
+    let detected = 'Blanco';
+    if (r > 160 && g > 140 && b < 110) detected = 'Amarillo';
+    else if (r > 150 && g < 110 && b > 100) detected = 'Magenta / Rosado';
+    else if (b > 130 && b > r + 20) detected = 'Azul / Celeste / Violeta';
+    else if (r > 160 && g < 100 && b < 90) detected = 'Rojo / Naranjo';
+    const lbl = document.getElementById('camDetectedLabel');
+    if (lbl) lbl.textContent = `🎯 Color detectado: ${detected}`;
+    filterCamMatches(detected);
+  }, 1500);
+}
+
+function closeCameraScanner() {
+  if (camTimer) { clearInterval(camTimer); camTimer = null; }
   if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
   closeModal('modalCamara');
 }
