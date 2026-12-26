@@ -309,15 +309,33 @@ function renderCatalog() {
     return true;
   });
 
+  if (filteredList.some(s => s.matchScore !== null && s.matchScore !== undefined)) {
+    filteredList.sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
+  }
   document.getElementById('catalogCount').textContent = `${filteredList.length} especies mostradas`;
-  document.getElementById('speciesGrid').innerHTML = filteredList.map((s) => {
+  const grid = document.getElementById('speciesGrid');
+  if (isListView) {
+    grid.innerHTML = filteredList.map((s) => {
+      const inBook = Boolean(notebookData[s.id]);
+      return `<div class="list-row" onclick="openSpecies('${s.id}')">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="${getSpeciesPhoto(s)}" style="width:46px;height:46px;border-radius:8px;object-fit:cover;" />
+          <div><b>${s.com}</b> ${s.matchScore ? `<span style="color:#68d391;font-size:11px;">(${s.matchScore}%)</span>` : ''}<br><i class="hint">${s.sci} • ${s.fam}</i></div>
+        </div>
+        <button class="btn-panel" onclick="event.stopPropagation();toggleFound('${s.id}')">${inBook ? '✅' : '☑️'}</button>
+      </div>`;
+    }).join('');
+    return;
+  }
+  grid.innerHTML = filteredList.map((s) => {
     const inBook = Boolean(notebookData[s.id]), inComp = compareIds.includes(s.id);
     const threatTag = s.est.includes('(EN)') ? '<span class="threat-badge threat-en">EN PELIGRO</span>' : (s.est.includes('(VU)') ? '<span class="threat-badge threat-vu">VULNERABLE</span>' : '');
+    const probTag = s.matchScore !== null && s.matchScore !== undefined ? `<span class="prob-pill">${s.matchScore}% coincidencia</span>` : '';
     return `<div class="card">
       <button class="compare-check ${inComp ? 'selected' : ''}" onclick="event.stopPropagation();toggleCompare('${s.id}')">${inComp ? '✓ Comparando' : '+ Comparar'}</button>
       <div class="card-img-wrap" onclick="openSpecies('${s.id}')">
         <img class="card-img" loading="lazy" decoding="async" src="${getSpeciesPhoto(s)}" onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.src.replace('.JPG','.jpg');}" />
-        <span class="card-badge">${s.cat}</span>${threatTag}
+        <span class="card-badge">${s.cat}</span>${threatTag}${probTag}
       </div>
       <div class="card-body" onclick="openSpecies('${s.id}')">
         <div class="card-title">${s.com} ${inBook ? '✅' : ''}</div>
@@ -326,6 +344,7 @@ function renderCatalog() {
       </div></div>`;
   }).join('');
 }
+
 function highlightGlossary(text) {
   let out = text;
   Object.keys(BOTANICAL_GLOSSARY).forEach((term) => {
@@ -357,6 +376,12 @@ function openSpecies(id) {
           <p style="font-style:italic;color:#f4a261;margin-bottom:10px;">${s.sci} • ${s.fam}</p>
           <p class="hint" style="margin-bottom:12px;"><b>Color:</b> ${(s.colors||[]).join(', ')}<br><b>Zona:</b> ${s.zona}<br><b>Estado:</b> ${s.est}</p>
           <p style="line-height:1.6;margin-bottom:18px;">${highlightGlossary(s.desc)}</p>
+                    <div class="eco-box">
+            <b>🐝 Polinizadores y Fauna:</b> ${getEcoAndEthno(s).eco}<br>
+            <b>🌿 Uso Etno-botánico / Cultural:</b> ${getEcoAndEthno(s).ethno}
+          </div>
+
+
         </div>
         <div class="panel-actions">
           <button class="btn-primary" onclick="openSightingFor('${s.id}')">📍 Reportar</button>
@@ -862,9 +887,26 @@ function openRulerModal() {
   openModal('modalExtra');
 }
 
-function openNearbyRadar() {
+function openNearbyRadar() {function openNearbyRadar() {
+  document.getElementById('extraModalContent').innerHTML = `<h3 class="modal-title">📡 Radar de Cercanía Offline</h3><div id="compassBox" class="stats-box" style="margin:10px 0;">🧭 <b>Brújula de Ladera:</b> Mueve el teléfono para detectar exposición Norte/Sur</div><p class="hint">Calculando distancia desde tu GPS actual...</p><div id="radarResults" style="margin-top:12px;"></div>`;
+  openModal('modalExtra');
+  startSlopeCompass();
+  navigator.geolocation?.getCurrentPosition((p) => {
+    const { latitude: lat1, longitude: lon1 } = p.coords;
+    const dists = HOTSPOTS.map(h => {
+      const d = Math.round(111.32 * Math.hypot(h.lat - lat1, (h.lng - lon1) * Math.cos(lat1 * Math.PI / 180)));
+      return { ...h, km: d };
+    }).sort((a, b) => a.km - b.km);
+    document.getElementById('radarResults').innerHTML = dists.map(d => `<div class="stats-box" style="margin-bottom:8px;"><b>📍 ${d.name}</b> — <span style="color:#68d391;font-weight:700;">a ${d.km} km</span><br><span class="hint">${d.info}</span></div>`).join('');
+  }, () => {
+    document.getElementById('radarResults').innerHTML = HOTSPOTS.map(h => `<div class="stats-box" style="margin-bottom:8px;"><b>📍 ${h.name}</b><br><span class="hint">${h.info}</span></div>`).join('');
+  }, { timeout: 4000 });
+}
+
   document.getElementById('extraModalContent').innerHTML = `<h3 class="modal-title">📡 Radar de Cercanía Offline</h3><p class="hint">Calculando distancia desde tu GPS actual a las zonas de floración...</p><div id="radarResults" style="margin-top:12px;"></div>`;
   openModal('modalExtra');
+  <div id="compassBox" class="stats-box" style="margin-bottom:10px;">🧭 <b>Brújula de Ladera:</b> Mueve el teléfono para detectar exposición Norte/Sur</div>
+startSlopeCompass();
   navigator.geolocation?.getCurrentPosition((p) => {
     const { latitude: lat1, longitude: lon1 } = p.coords;
     const dists = HOTSPOTS.map(h => {
@@ -940,5 +982,56 @@ function resetQuiz() {
   nextQuizQuestion();
   showToast('🔄 Marcador del Entrenador Botánico reiniciado');
 }
+
+let isListView = false;
+const ETHNO_SPECIFIC = {
+  "Balsamocarpon brevifolium": { eco: "Abejas nativas y coleópteros polinizadores.", ethno: "Sus vainas ricas en taninos fueron usadas históricamente para curtir cueros y teñir lanas de negro." },
+  "Encelia canescens": { eco: "Mariposas diurnas, sírfidos y abejas solitarias.", ethno: "Infusión tradicional de sus hojas y flores utilizada en medicina popular del norte chico." },
+  "Ephedra chilensis": { eco: "Aves frugívoras y lagartijas que dispersan sus conos.", ethno: "Conocida como Pingo-pingo; sus ramas se emplean en infusiones depurativas tradicionales." },
+  "Tetragonia implexicoma": { eco: "Insectos costeros y aves marinas.", ethno: "Hojas carnosas comestibles conocidas como espinaca de la costa." },
+  "Cistanthe grandiflora": { eco: "Guanacos, abejorros nativos y mariposas del desierto.", ethno: "Emblema cultural y ecológico del Desierto Florido; especie estrictamente protegida." },
+  "Phycella bagnoldii": { eco: "Picaflor del Norte (Rhodopis vesper) y abejas grandes.", ethno: "Geófita patrimonial; su recolección está prohibida para preservar sus bulbos subterráneos." },
+  "Cordia decandra": { eco: "Abejas nativas y picaflores atraídos por su néctar.", ethno: "Madera dura muy valorada históricamente como leña y carbón en Atacama y Coquimbo." }
+};
+
+function getEcoAndEthno(s) {
+  if (ETHNO_SPECIFIC[s.sci]) return ETHNO_SPECIFIC[s.sci];
+  const eco = s.cat === 'Cactus' ? 'Abejas nativas, picaflores y guanacos.' : (s.colors.includes('Amarillo') ? 'Abejas solitarias, sírfidos y mariposas.' : 'Picaflor del Norte, polillas nocturnas y abejas.');
+  const ethno = s.subs.includes('Endémica') ? 'Patrimonio botánico endémico de Chile; observación y fotografía responsable.' : 'Flora silvestre nativa fundamental para la retención de suelos áridos.';
+  return { eco, ethno };
+}
+
+function applyProbabilisticIdentifier() {
+  const c = document.getElementById('idColor').value, t = document.getElementById('idTipo').value, z = document.getElementById('idZona').value;
+  speciesList.forEach(s => {
+    let pts = 0, max = 0;
+    if (c) { max += 50; if ((s.colors || []).includes(c)) pts += 50; }
+    if (t) { max += 30; if (s.cat === t) pts += 30; }
+    if (z) { max += 20; if (s.zona === z) pts += 20; }
+    s.matchScore = max ? Math.round((pts / max) * 100) : null;
+  });
+  activeColor = 'Todos'; activeCategory = 'Todas'; document.getElementById('filterZona').value = '';
+  renderColorDots(); populateFilters(); closeCameraScanner(); renderCatalog();
+  showToast('🎯 Especies ordenadas por % de coincidencia');
+}
+
+function toggleCatalogView() {
+  isListView = !isListView;
+  const grid = document.getElementById('speciesGrid');
+  grid.classList.toggle('list-view', isListView);
+  document.getElementById('btnToggleView').textContent = isListView ? '🎴 Vista Tarjetas' : '📋 Vista Lista Rápida';
+  renderCatalog();
+}
+
+function startSlopeCompass() {
+  const box = document.getElementById('compassBox'); if (!box) return;
+  window.addEventListener('deviceorientation', (e) => {
+    if (e.alpha === null) return;
+    const deg = Math.round(360 - e.alpha);
+    const dir = deg > 315 || deg <= 45 ? 'Norte (Seca / Soleada)' : (deg > 135 && deg <= 225 ? 'Sur (Húmeda / Mayor floración)' : (deg > 45 && deg <= 135 ? 'Este (Sol matinal)' : 'Oeste (Sol de tarde)'));
+    box.innerHTML = `🧭 <b>Orientación de Ladera:</b> ${deg}° — <span style="color:#facc15;">Exposición ${dir}</span>`;
+  }, { once: true });
+}
+
 
 window.addEventListener('DOMContentLoaded', initApp);
