@@ -373,9 +373,9 @@ function openSpecies(id) {
 }
 
 function toggleCompare(id) {
-  if (compareIds.includes(id)) compareIds = compareIds.filter((x) => x !== id);
+  if (compareIds.includes(id)) compareIds = compareIds.filter((x) => x.id !== id);
   else if (compareIds.length < 3) compareIds.push(id);
-  else alert('Puedes comparar hasta 3 especies a la vez.');
+  else showToast('⚖️ Puedes comparar hasta 3 especies a la vez');
   document.getElementById('compareCount').textContent = compareIds.length;
   renderCatalog();
 }
@@ -383,7 +383,7 @@ function toggleCompare(id) {
 function clearCompare() { compareIds = []; document.getElementById('compareCount').textContent = '0'; closeModal('modalComparador'); renderCatalog(); }
 
 function openComparator() {
-  if (compareIds.length < 2) return alert('Marca "+ Comparar" en 2 o 3 tarjetas del catálogo primero.');
+  if (compareIds.length < 2) return showToast('⚖️ Marca "+ Comparar" en 2 o 3 tarjetas primero');
   const items = speciesList.filter((s) => compareIds.includes(s.id));
   document.getElementById('comparatorContent').innerHTML = items.map((s) => `
     <div class="compare-col">
@@ -766,7 +766,7 @@ function sendFeedbackMail() {
   const cuerpo = `${texto}${correo ? `\n\nCorreo de contacto: ${correo}` : ''}`;
   const subject = encodeURIComponent('Guía Desierto Florido — Comentario / Sugestión');
   const body = encodeURIComponent(cuerpo);
-  window.location.href = `mailto:edicioneschakana@gmail.com{subject}&body=${body}`;
+  window.location.href = `mailto:edicioneschakana@gmail.com?subject=${subject}&body=${body}`;
   closeModal('modalFeedback');
   showToast('✉️ Abriendo tu aplicación de correo...');
 }
@@ -933,6 +933,12 @@ async function saveSpeciesEdit() {
   await dbPut('species', s);
   renderCatalog();
   showToast(`✅ Ficha de "${s.com}" actualizada offline`);
+}
+
+function resetQuiz() {
+  quizOk = 0; quizTotal = 0;
+  nextQuizQuestion();
+  showToast('🔄 Marcador del Entrenador Botánico reiniciado');
 }
 
 window.addEventListener('DOMContentLoaded', initApp);
