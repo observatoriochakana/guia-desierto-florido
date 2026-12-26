@@ -42,22 +42,22 @@
   <main class="container">
     <!-- VISTA 1: CATÁLOGO DE ESPECIES -->
     <section id="view-catalogo" class="view active">
-      <div class="hero-header">
-        <div>
+      <div class="hero-header" style="align-items:center;">
+        <div style="flex:1 1 360px;">
           <h2 class="page-title">Catálogo de especies</h2>
           <p class="subtitle">Flora silvestre del Desierto Florido, Coquimbo y Atacama</p>
           <div id="notebookStats" class="stats-box" style="margin-top:10px;padding:10px 14px;"></div>
         </div>
-
-        <div class="hero-btns">
-          <button class="btn-primary" onclick="openUnifiedIdentifier('cam')">📷 Identificador / Escáner</button>
+        <div class="hero-btns" style="flex:1 1 480px;justify-content:flex-end;">
+          <button class="btn-primary" onclick="openUnifiedIdentifier('cam')">📷 Identificar</button>
           <button class="btn-outline-accent" onclick="openQuizModal()">🎯 Quiz</button>
           <button class="btn-outline-accent" onclick="openNearbyRadar()">📡 Cerca de mí</button>
           <button class="btn-panel" onclick="openRulerModal()">📏 Regla</button>
           <button class="btn-primary" onclick="downloadAllOffline()" id="btnOfflineSync">📥 Offline (78)</button>
           <button class="btn-outline-accent" onclick="startGuidedTour()">▶️ Ruta</button>
-          <button id="btnCompareBar" class="btn-panel" onclick="openComparator()">⚖️ (<span id="compareCount">0</span>)</button>
+          <button id="btnCompareBar" class="btn-panel" onclick="openComparator()">⚖️ Comparar (<span id="compareCount">0</span>)</button>
         </div>
+      </div>
 
       <div id="categoryPills" class="pills-row"></div>
       <div id="subcategoryPills" class="pills-row sub-pills"></div>
@@ -71,6 +71,13 @@
           <input type="checkbox" id="filterThreat" onchange="renderCatalog()" />
           <span>⚠️ Solo amenazadas (EN / VU)</span>
         </label>
+      </div>
+
+      <div class="visual-filters" style="margin-top:0;">
+        <div class="color-filter-group">
+          <span class="filter-label">Tipo de hoja:</span>
+          <div id="leafCanvasBar" class="leaf-bar"></div>
+        </div>
       </div>
 
       <div class="filters-bar">
