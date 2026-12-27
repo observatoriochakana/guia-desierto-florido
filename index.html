@@ -55,7 +55,6 @@
           <button class="btn-primary" onclick="openUnifiedIdentifier('cam')">📷 Identificar</button>
           <button class="btn-outline-accent" onclick="openQuizModal()">🎯 Quiz</button>
           <button class="btn-outline-accent" onclick="openNearbyRadar()">📡 Cerca de mí</button>
-          <button class="btn-panel" onclick="openRulerModal()">📏 Regla</button>
           <button class="btn-primary" onclick="downloadAllOffline()" id="btnOfflineSync">📥 Offline (78)</button>
           <button class="btn-outline-accent" onclick="startGuidedTour()">▶️ Ruta</button>
           <button id="btnCompareBar" class="btn-panel" onclick="openComparator()">⚖️ Comparar (<span id="compareCount">0</span>)</button>
@@ -268,8 +267,9 @@
     <div class="modal-box large">
       <button class="close-btn" onclick="closeCameraScanner()">✕</button>
       <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
-        <button class="pill active" id="tabIdCam" onclick="switchIdTab('cam')">📷 Escáner Cámara en Vivo</button>
+        <button class="pill active" id="tabIdCam" onclick="switchIdTab('cam')">📷 Escáner Cámara</button>
         <button class="pill" id="tabIdManual" onclick="switchIdTab('manual')">🧭 Identificador por Rasgos</button>
+        <button class="pill" id="tabIdRuler" onclick="switchIdTab('ruler')">📏 Regla Botánica</button>
       </div>
 
       <div id="paneIdCam">
@@ -310,6 +310,8 @@
         </select>
         <button class="btn-primary full" onclick="applyProbabilisticIdentifier()">🎯 Calcular Coincidencia (%)</button>
       </div>
+            <div id="paneIdRuler" style="display:none;"></div>
+
     </div>
   </div>
 

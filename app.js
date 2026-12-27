@@ -439,17 +439,20 @@ function openUnifiedIdentifier(tab = 'cam') {
 }
 
 function switchIdTab(tab) {
-  const isCam = tab === 'cam';
-  document.getElementById('paneIdCam').style.display = isCam ? 'block' : 'none';
-  document.getElementById('paneIdManual').style.display = isCam ? 'none' : 'block';
-  document.getElementById('tabIdCam').classList.toggle('active', isCam);
-  document.getElementById('tabIdManual').classList.toggle('active', !isCam);
-  if (isCam) {
+  document.getElementById('paneIdCam').style.display = tab === 'cam' ? 'block' : 'none';
+  document.getElementById('paneIdManual').style.display = tab === 'manual' ? 'block' : 'none';
+  document.getElementById('paneIdRuler').style.display = tab === 'ruler' ? 'block' : 'none';
+  document.getElementById('tabIdCam').classList.toggle('active', tab === 'cam');
+  document.getElementById('tabIdManual').classList.toggle('active', tab === 'manual');
+  document.getElementById('tabIdRuler').classList.toggle('active', tab === 'ruler');
+
+  if (tab === 'cam') {
     openCameraScanner();
   } else {
     if (camTimer) { clearInterval(camTimer); camTimer = null; }
     if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
   }
+  if (tab === 'ruler') renderRulerInto('paneIdRuler');
 }
 
 function applyIdentifier() {
@@ -674,30 +677,6 @@ function renderMap() {
 }
 
 let camStream = null;
-async function openCameraScanner() {
-  openModal('modalCamara');
-  document.getElementById('camColorBar').innerHTML = FLOWER_COLORS.map((c) =>
-    `<button class="color-dot" style="background:${c.hex}" title="${c.name}" onclick="filterCamMatches('${c.name}')"></button>`).join('');
-  filterCamMatches('Amarillo');
-  try {
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    document.getElementById('cameraFeed').srcObject = camStream;
-  } catch (_) { alert('Activa el permiso de cámara para comparar en vivo.'); }
-}
-
-function filterCamMatches(color) {
-  const matches = speciesList.filter((s) => (s.colors || []).includes(color)).slice(0, 8);
-  document.getElementById('camMatches').innerHTML = matches.map((s) => `
-    <div class="card" onclick="closeCameraScanner();openSpecies('${s.id}')" style="cursor:pointer;">
-      <img src="${getSpeciesPhoto(s)}" style="width:100%;height:95px;object-fit:cover;" />
-      <div style="padding:6px;font-size:11px;"><b>${s.com}</b><br><i>${s.sci}</i></div>
-    </div>`).join('');
-}
-
-function closeCameraScanner() {
-  if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
-  closeModal('modalCamara');
-}
 
 function showToast(msg) {
   const box = document.getElementById('toastBox');
@@ -896,14 +875,16 @@ function toggleFiltersRack() {
 }
 
 let rulerScale = Number(localStorage.getItem('df_ruler_scale') || 3.8);
-function openRulerModal() {
+
+function renderRulerInto(targetId) {
   let ticks = '';
   for (let i = 0; i <= 100; i++) {
     ticks += `<div class="ruler-tick ${i % 10 === 0 ? 'cm' : ''}">${i % 10 === 0 ? (i / 10) + 'cm' : ''}</div>`;
   }
-  document.getElementById('extraModalContent').innerHTML = `
-    <h3 class="modal-title">📏 Regla Botánica Calibrada (0 a 100 mm)</h3>
-    <p class="hint">1. Calibra una sola vez apoyando una <b>tarjeta bancaria (85,6 mm)</b> o moneda de $100 (23,5 mm) sobre la regla amarilla:</p>
+  const box = document.getElementById(targetId);
+  if (!box) return;
+  box.innerHTML = `
+    <p class="hint" style="margin-bottom:8px;">1. Calibra una sola vez apoyando una <b>tarjeta bancaria (85,6 mm)</b> o moneda de $100 (23,5 mm) sobre la regla amarilla:</p>
     <div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
       <span class="hint">Escala:</span>
       <input type="range" min="2.2" max="6.5" step="0.05" value="${rulerScale}" oninput="updateRulerScale(this.value)" />
@@ -919,7 +900,6 @@ function openRulerModal() {
       <input type="range" id="rulerMeasureInput" min="0" max="100" value="25" oninput="moveRulerCursor(this.value)" />
       <b id="rulerReadout" style="color:var(--accent);min-width:68px;">25 mm</b>
     </div>`;
-  openModal('modalExtra');
 }
 
 function updateRulerScale(val) {

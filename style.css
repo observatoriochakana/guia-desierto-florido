@@ -331,3 +331,6 @@ body.sun-mode .gloss-badge { color: #b83725; }
   transform: translateY(-4px) scale(1.01);
   box-shadow: 0 12px 28px rgba(224, 90, 71, 0.25);
 }
+
+.ruler-calibrated { min-width: max-content; padding-right: 14px; }
+.ruler-tick { min-width: 0; flex: 1 0 auto; }
