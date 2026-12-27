@@ -65,48 +65,73 @@
       <div class="filters-rack">
         <div class="rack-header">
           <span class="filter-label">🎛️ Filtros de Exploración</span>
-          <button class="btn-panel" id="btnToggleFilters" onclick="toggleFiltersRack()">Ocultar filtros ▲</button>
-        </div>
-        <div id="filtersBody" class="filters-body">
-          <div class="rack-group">
-            <span class="rack-tag">Categoría y Origen:</span>
-            <div id="categoryPills" class="pills-row" style="margin-bottom:6px;"></div>
-            <div id="subcategoryPills" class="pills-row sub-pills" style="margin-bottom:0;"></div>
-          </div>
-
-          <div class="rack-split">
-            <div class="color-filter-group">
-              <span class="filter-label">Color de flor:</span>
-              <div id="colorPills" class="color-dots"></div>
-            </div>
+          <div style="display:flex;gap:10px;align-items:center;">
             <label class="toggle-threat">
               <input type="checkbox" id="filterThreat" onchange="renderCatalog()" />
               <span>⚠️ Solo amenazadas (EN / VU)</span>
             </label>
+            <button class="btn-panel" id="btnToggleFilters" onclick="toggleFiltersRack()">Ocultar ▲</button>
           </div>
+        </div>
 
-          <div class="color-filter-group">
-            <span class="filter-label">Tipo de hoja:</span>
-            <div id="leafCanvasBar" class="leaf-bar"></div>
+        <div id="filtersBody" class="compact-grid">
+          <div class="field-box">
+            <label class="rack-tag">Categoría</label>
+            <select id="selectCat" onchange="setCategory(this.value)"></select>
           </div>
-
-          <div class="filters-bar" style="margin:4px 0 0;">
-            <input type="text" id="searchInput" placeholder="🔍 Buscar por nombre, científico o rasgo..." oninput="renderCatalog()" />
+          <div class="field-box">
+            <label class="rack-tag">Origen / Subcategoría</label>
+            <select id="selectSub" onchange="setSubcategory(this.value)"></select>
+          </div>
+          <div class="field-box">
+            <label class="rack-tag">Color de flor</label>
+            <select id="selectColor" onchange="setColor(this.value)">
+              <option value="Todos">Todos los colores</option>
+              <option value="Amarillo">🟡 Amarillo</option>
+              <option value="Magenta / Rosado">🩷 Magenta / Rosado</option>
+              <option value="Azul / Celeste / Violeta">🔵 Azul / Celeste / Violeta</option>
+              <option value="Blanco">⚪ Blanco</option>
+              <option value="Rojo / Naranjo">🔴 Rojo / Naranjo</option>
+            </select>
+          </div>
+          <div class="field-box">
+            <label class="rack-tag">Tipo de hoja</label>
+            <select id="selectLeaf" onchange="setLeafFilter(this.value)">
+              <option value="Todas">Todas las hojas</option>
+              <option value="Suculenta / Carnosa">🌿 Suculenta / Carnosa</option>
+              <option value="Dividida / Helecho">🌱 Dividida / Helecho</option>
+              <option value="Linear / Fina">🌾 Linear / Fina</option>
+              <option value="Espinosa / Cactus">🌵 Espinosa / Cactus</option>
+              <option value="Ovada / Entera">🍃 Ovada / Entera</option>
+            </select>
+          </div>
+          <div class="field-box">
+            <label class="rack-tag">Zona / Hábitat</label>
             <select id="filterZona" onchange="renderCatalog()">
-              <option value="">Todas las zonas / hábitats</option>
+              <option value="">Todas las zonas</option>
               <option value="Costa / Dunas">Costa, Playas y Dunas</option>
               <option value="Llanos / Quebradas">Llanos y Quebradas</option>
               <option value="Cordillera / Altura">Cordillera / Zonas Altas</option>
             </select>
+          </div>
+          <div class="field-box">
+            <label class="rack-tag">Familia botánica</label>
             <select id="filterFamilia" onchange="renderCatalog()">
               <option value="">Todas las familias</option>
             </select>
+          </div>
+          <div class="field-box">
+            <label class="rack-tag">Conservación</label>
             <select id="filterEstado" onchange="renderCatalog()">
               <option value="">Todos los estados</option>
               <option value="Preocupación menor (LC)">Preocupación menor (LC)</option>
               <option value="Vulnerable (VU)">Vulnerable (VU)</option>
               <option value="En Peligro (EN)">En Peligro (EN)</option>
             </select>
+          </div>
+          <div class="field-box">
+            <label class="rack-tag">Buscador rápido</label>
+            <input type="text" id="searchInput" placeholder="🔍 Nombre o rasgo..." oninput="renderCatalog()" />
           </div>
         </div>
       </div>

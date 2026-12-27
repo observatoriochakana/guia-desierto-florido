@@ -263,24 +263,34 @@ function getSpeciesPhoto(sp) {
   return `./fotos/${encodeURIComponent(clean)}.JPG`;
 }
 
-function renderColorDots() {
-  const el = document.getElementById('colorPills');
-  el.innerHTML = `<button class="color-dot all-colors ${activeColor === 'Todos' ? 'active' : ''}" onclick="setColor('Todos')">Todos</button>` +
-    FLOWER_COLORS.map((c) => `<button class="color-dot ${activeColor === c.name ? 'active' : ''}" style="background:${c.hex}" title="${c.name}" onclick="setColor('${c.name}')"></button>`).join('');
-}
-
 function setColor(c) { activeColor = c; renderColorDots(); renderCatalog(); }
 function setCategory(c) { activeCategory = c; activeSubcategory = 'Todas'; populateFilters(); renderCatalog(); }
 function setSubcategory(s) { activeSubcategory = s; populateFilters(); renderCatalog(); }
+
+function renderColorDots() {
+  const sel = document.getElementById('selectColor');
+  if (sel) sel.value = activeColor;
+}
+function renderLeafBar() {
+  const sel = document.getElementById('selectLeaf');
+  if (sel) sel.value = activeLeaf;
+}
+
 function populateFilters() {
   const cats = ['Todas', ...new Set(speciesList.map((s) => s.cat))];
-  document.getElementById('categoryPills').innerHTML = cats.map((c) =>
-    `<button class="pill ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`).join('');
+  const selCat = document.getElementById('selectCat');
+  if (selCat) {
+    selCat.innerHTML = cats.map((c) => `<option value="${c}">${c === 'Todas' ? 'Todas las categorías' : c}</option>`).join('');
+    selCat.value = activeCategory;
+  }
 
   const byCat = activeCategory === 'Todas' ? speciesList : speciesList.filter((s) => s.cat === activeCategory);
   const subs = ['Todas', ...new Set(byCat.flatMap((s) => s.subs))];
-  document.getElementById('subcategoryPills').innerHTML = subs.map((sub) =>
-    `<button class="pill ${sub === activeSubcategory ? 'active' : ''}" onclick="setSubcategory('${sub}')">${sub}</button>`).join('');
+  const selSub = document.getElementById('selectSub');
+  if (selSub) {
+    selSub.innerHTML = subs.map((sub) => `<option value="${sub}">${sub === 'Todas' ? 'Todos los orígenes' : sub}</option>`).join('');
+    selSub.value = activeSubcategory;
+  }
 
   const famSel = document.getElementById('filterFamilia'), cur = famSel.value;
   famSel.innerHTML = '<option value="">Todas las familias</option>' +
@@ -812,11 +822,6 @@ function drawLeafCanvas(type) {
   else if (type === 'Espinosa / Cactus') { ctx.rect(8, 5, 8, 15); ctx.moveTo(8, 9); ctx.lineTo(4, 7); ctx.moveTo(16, 13); ctx.lineTo(20, 11); }
   else { ctx.ellipse(12, 12, 5, 8, 0, 0, Math.PI * 2); }
   ctx.stroke(); return c.toDataURL();
-}
-
-function renderLeafBar() {
-  const bar = document.getElementById('leafCanvasBar'); if (!bar) return;
-  bar.innerHTML = LEAF_TYPES.map(t => `<button class="leaf-btn ${activeLeaf === t ? 'active' : ''}" onclick="setLeafFilter('${t}')">${t !== 'Todas' ? `<img src="${drawLeafCanvas(t)}" width="18" height="18"/>` : ''}${t}</button>`).join('');
 }
 
 function setLeafFilter(t) { activeLeaf = t; renderLeafBar(); renderCatalog(); }

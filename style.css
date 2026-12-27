@@ -293,3 +293,9 @@ body.sun-mode .gloss-badge { color: #b83725; }
 .ruler-cursor {
   position: absolute; top: 0; bottom: 0; width: 2px; background: #dc2626; pointer-events: none;
 }
+
+.compact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+.compact-grid.collapsed { display: none; }
+.field-box { display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 900px) { .compact-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .compact-grid { grid-template-columns: 1fr 1fr; gap: 8px; } }
