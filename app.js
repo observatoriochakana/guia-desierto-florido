@@ -883,11 +883,50 @@ function createSocialCard(id) {
   img.src = getSpeciesPhoto(s);
 }
 
+function toggleFiltersRack() {
+  const body = document.getElementById('filtersBody');
+  const btn = document.getElementById('btnToggleFilters');
+  const hidden = body.classList.toggle('collapsed');
+  btn.textContent = hidden ? 'Mostrar filtros ▼' : 'Ocultar filtros ▲';
+}
+
+let rulerScale = Number(localStorage.getItem('df_ruler_scale') || 3.8);
 function openRulerModal() {
   let ticks = '';
-  for (let i = 0; i <= 100; i++) ticks += `<div class="ruler-tick ${i % 10 === 0 ? 'cm' : ''}">${i % 10 === 0 ? (i / 10) + 'cm' : ''}</div>`;
-  document.getElementById('extraModalContent').innerHTML = `<h3 class="modal-title">📏 Regla Botánica (0 a 10 cm)</h3><p class="hint">Coloca la flor o espina sobre la escala amarilla para estimar su diámetro en milímetros:</p><div class="ruler-box">${ticks}</div>`;
+  for (let i = 0; i <= 100; i++) {
+    ticks += `<div class="ruler-tick ${i % 10 === 0 ? 'cm' : ''}">${i % 10 === 0 ? (i / 10) + 'cm' : ''}</div>`;
+  }
+  document.getElementById('extraModalContent').innerHTML = `
+    <h3 class="modal-title">📏 Regla Botánica Calibrada (0 a 100 mm)</h3>
+    <p class="hint">1. Calibra una sola vez apoyando una <b>tarjeta bancaria (85,6 mm)</b> o moneda de $100 (23,5 mm) sobre la regla amarilla:</p>
+    <div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
+      <span class="hint">Escala:</span>
+      <input type="range" min="2.2" max="6.5" step="0.05" value="${rulerScale}" oninput="updateRulerScale(this.value)" />
+    </div>
+    <div class="ruler-stage">
+      <div id="rulerBar" class="ruler-calibrated" style="width:${Math.round(100 * rulerScale)}px;">
+        ${ticks}
+        <div id="rulerCursor" class="ruler-cursor" style="left:${Math.round(25 * rulerScale)}px;"></div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+      <span class="hint">Medidor rojo:</span>
+      <input type="range" id="rulerMeasureInput" min="0" max="100" value="25" oninput="moveRulerCursor(this.value)" />
+      <b id="rulerReadout" style="color:var(--accent);min-width:68px;">25 mm</b>
+    </div>`;
   openModal('modalExtra');
+}
+
+function updateRulerScale(val) {
+  rulerScale = Number(val);
+  localStorage.setItem('df_ruler_scale', rulerScale);
+  document.getElementById('rulerBar').style.width = Math.round(100 * rulerScale) + 'px';
+  moveRulerCursor(document.getElementById('rulerMeasureInput').value);
+}
+
+function moveRulerCursor(mm) {
+  document.getElementById('rulerCursor').style.left = Math.round(mm * rulerScale) + 'px';
+  document.getElementById('rulerReadout').textContent = `${mm} mm`;
 }
 
 function openNearbyRadar() {

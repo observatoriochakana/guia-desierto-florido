@@ -62,48 +62,56 @@
         </div>
       </div>
 
-      <div id="categoryPills" class="pills-row"></div>
-      <div id="subcategoryPills" class="pills-row sub-pills"></div>
-
-      <div class="visual-filters">
-        <div class="color-filter-group">
-          <span class="filter-label">Color de flor:</span>
-          <div id="colorPills" class="color-dots"></div>
+      <div class="filters-rack">
+        <div class="rack-header">
+          <span class="filter-label">🎛️ Filtros de Exploración</span>
+          <button class="btn-panel" id="btnToggleFilters" onclick="toggleFiltersRack()">Ocultar filtros ▲</button>
         </div>
-        <label class="toggle-threat">
-          <input type="checkbox" id="filterThreat" onchange="renderCatalog()" />
-          <span>⚠️ Solo amenazadas (EN / VU)</span>
-        </label>
-      </div>
+        <div id="filtersBody" class="filters-body">
+          <div class="rack-group">
+            <span class="rack-tag">Categoría y Origen:</span>
+            <div id="categoryPills" class="pills-row" style="margin-bottom:6px;"></div>
+            <div id="subcategoryPills" class="pills-row sub-pills" style="margin-bottom:0;"></div>
+          </div>
 
-      <div class="visual-filters" style="margin-top:0;">
-        <div class="color-filter-group">
-          <span class="filter-label">Tipo de hoja:</span>
-          <div id="leafCanvasBar" class="leaf-bar"></div>
+          <div class="rack-split">
+            <div class="color-filter-group">
+              <span class="filter-label">Color de flor:</span>
+              <div id="colorPills" class="color-dots"></div>
+            </div>
+            <label class="toggle-threat">
+              <input type="checkbox" id="filterThreat" onchange="renderCatalog()" />
+              <span>⚠️ Solo amenazadas (EN / VU)</span>
+            </label>
+          </div>
+
+          <div class="color-filter-group">
+            <span class="filter-label">Tipo de hoja:</span>
+            <div id="leafCanvasBar" class="leaf-bar"></div>
+          </div>
+
+          <div class="filters-bar" style="margin:4px 0 0;">
+            <input type="text" id="searchInput" placeholder="🔍 Buscar por nombre, científico o rasgo..." oninput="renderCatalog()" />
+            <select id="filterZona" onchange="renderCatalog()">
+              <option value="">Todas las zonas / hábitats</option>
+              <option value="Costa / Dunas">Costa, Playas y Dunas</option>
+              <option value="Llanos / Quebradas">Llanos y Quebradas</option>
+              <option value="Cordillera / Altura">Cordillera / Zonas Altas</option>
+            </select>
+            <select id="filterFamilia" onchange="renderCatalog()">
+              <option value="">Todas las familias</option>
+            </select>
+            <select id="filterEstado" onchange="renderCatalog()">
+              <option value="">Todos los estados</option>
+              <option value="Preocupación menor (LC)">Preocupación menor (LC)</option>
+              <option value="Vulnerable (VU)">Vulnerable (VU)</option>
+              <option value="En Peligro (EN)">En Peligro (EN)</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <div class="filters-bar">
-
-        <input type="text" id="searchInput" placeholder="🔍 Buscar por nombre, científico o rasgo..." oninput="renderCatalog()" />
-        <select id="filterZona" onchange="renderCatalog()">
-          <option value="">Todas las zonas / hábitats</option>
-          <option value="Costa / Dunas">Costa, Playas y Dunas</option>
-          <option value="Llanos / Quebradas">Llanos y Quebradas</option>
-          <option value="Cordillera / Altura">Cordillera / Zonas Altas</option>
-        </select>
-        <select id="filterFamilia" onchange="renderCatalog()">
-          <option value="">Todas las familias</option>
-        </select>
-        <select id="filterEstado" onchange="renderCatalog()">
-          <option value="">Todos los estados</option>
-          <option value="Preocupación menor (LC)">Preocupación menor (LC)</option>
-          <option value="Vulnerable (VU)">Vulnerable (VU)</option>
-          <option value="En Peligro (EN)">En Peligro (EN)</option>
-        </select>
-      </div>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0;flex-wrap:wrap;gap:8px;">
         <p id="catalogCount" class="count-text" style="margin:0;">78 especies mostradas</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-panel" id="btnSortCom" onclick="setSortMode('com')">🔤 Nombre Común A–Z</button>
@@ -112,8 +120,6 @@
         </div>
       </div>
 
-      <p id="catalogCount" class="count-text">Cargando especies...</p>
-      <div id="speciesGrid" class="species-grid"></div>
     </section>
 
     <!-- VISTA 2: MURO DE AVISTAMIENTOS -->
