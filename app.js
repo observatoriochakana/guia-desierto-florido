@@ -836,16 +836,14 @@ function matchLeafType(s) {
 }
 
 let quizOk = 0, quizTotal = 0;
-function openQuizModal() { openModal('modalQuiz'); nextQuizQuestion(); }
-function nextQuizQuestion() {
-  const correct = speciesList[Math.floor(Math.random() * speciesList.length)];
-  const opts = [correct, ...speciesList.filter(x => x.id !== correct.id).sort(() => 0.5 - Math.random()).slice(0, 3)].sort(() => 0.5 - Math.random());
-  const pct = quizTotal ? Math.round((quizOk / quizTotal) * 100) : 0;
-  document.getElementById('quizImg').src = getSpeciesPhoto(correct);
-  document.getElementById('quizScore').textContent = `Aciertos: ${quizOk} / ${quizTotal} (${pct}%)`;
-  const vu = document.getElementById('quizVuFill');
-  if (vu) vu.style.width = pct + '%';
-  document.getElementById('quizOptions').innerHTML = opts.map(o => `<button class="btn-panel quiz-opt" data-id="${o.id}" style="text-align:left;" onclick="answerQuiz('${o.id}','${correct.id}')">${o.com} (<i>${o.sci}</i>)</button>`).join('');
+
+function openQuizModal() {
+  if (!isAppUnlocked && quizTotal >= 5) {
+    openModal('modalLiberar');
+    return showToast('🔒 Alcanzaste el límite de 5 ensayos gratuitos del Quiz');
+  }
+  openModal('modalQuiz');
+  nextQuizQuestion();
 }
 
 function answerQuiz(sel, cor) {
@@ -868,7 +866,15 @@ function answerQuiz(sel, cor) {
   document.getElementById('quizScore').textContent = `Aciertos: ${quizOk} / ${quizTotal} (${pct}%)`;
   const vu = document.getElementById('quizVuFill');
   if (vu) vu.style.width = pct + '%';
-  setTimeout(nextQuizQuestion, sel === cor ? 1000 : 5000);
+  setTimeout(() => {
+    if (!isAppUnlocked && quizTotal >= 5) {
+      closeModal('modalQuiz');
+      openModal('modalLiberar');
+      showToast('🔒 Fin de la muestra gratuita del Quiz (5 ensayos)');
+    } else {
+      nextQuizQuestion();
+    }
+  }, sel === cor ? 1000 : 5000);
 }
 
 function createSocialCard(id) {
@@ -1023,6 +1029,11 @@ async function saveSpeciesEdit() {
 }
 
 function resetQuiz() {
+  if (!isAppUnlocked) {
+    closeModal('modalQuiz');
+    openModal('modalLiberar');
+    return showToast('🔒 El reinicio ilimitado del Quiz es exclusivo de la versión liberada');
+  }
   quizOk = 0; quizTotal = 0;
   nextQuizQuestion();
   showToast('🔄 Marcador del Entrenador Botánico reiniciado');
@@ -1109,7 +1120,7 @@ function filterByEcoZone(zona) {
   showToast(`🗺️ Ecosistema seleccionado: ${zona}`);
 }
 
-const FREE_LIMIT = 12;
+const FREE_LIMIT = 8;
 const VALID_KEYS = ['CHAKANA2026', 'DESIERTO2026', 'FLORIDO78'];
 let isAppUnlocked = localStorage.getItem('df_unlocked_v1') === 'true';
 

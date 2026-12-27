@@ -364,3 +364,5 @@ body.tourist-mode #btnOfflineSync { display: none !important; }
   .hero-btns { display: grid !important; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
   .hero-btns button { width: 100%; text-align: center; padding: 9px 8px; font-size: 12.5px; }
 }
+
+.collapsed { display: none !important; }
