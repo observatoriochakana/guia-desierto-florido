@@ -393,3 +393,38 @@ body.tourist-mode #btnOfflineSync { display: none !important; }
 
 #toolsBody.tools-grid { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 768px) { #toolsBody.tools-grid { grid-template-columns: 1fr 1fr; } }
+
+/* CABECERA RESALTADA */
+.topbar {
+  background: linear-gradient(180deg, #382115 0%, #23140d 100%) !important;
+  border-bottom: 1px solid rgba(250, 204, 21, 0.35) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+body.sun-mode .topbar {
+  background: linear-gradient(180deg, #efe0d1 0%, #e3ceba 100%) !important;
+  border-bottom: 1px solid #c83e2b !important;
+}
+
+/* RACK 1: HERRAMIENTAS (TONO DORADO / ÁMBAR SOLAR) */
+.tools-rack {
+  background: linear-gradient(145deg, #332312 0%, #21160b 100%);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 14px; padding: 12px 16px; margin: 12px 0 10px;
+  box-shadow: 0 8px 24px rgba(217, 119, 6, 0.15); transition: border-color 0.2s, box-shadow 0.2s;
+}
+.tools-rack:hover { border-color: #facc15; box-shadow: 0 0 22px rgba(250, 204, 21, 0.25); }
+
+/* RACK 2: FILTROS (TONO TERRACOTA / COBRE BOTÁNICO) */
+.filters-rack {
+  background: linear-gradient(145deg, #2d1816 0%, #1c0f0e 100%) !important;
+  border: 1px solid rgba(224, 90, 71, 0.45) !important;
+  box-shadow: 0 8px 24px rgba(224, 90, 71, 0.15) !important; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.filters-rack:hover { border-color: #e05a47 !important; box-shadow: 0 0 22px rgba(224, 90, 71, 0.25) !important; }
+
+.btn-filters-glow {
+  background: linear-gradient(135deg, #b83725 0%, #8b2619 100%); color: #fff; border: 1px solid #fb923c;
+  padding: 6px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
+  box-shadow: 0 0 14px rgba(224, 90, 71, 0.35); transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-filters-glow:hover { transform: translateY(-1px); box-shadow: 0 0 20px rgba(251, 146, 60, 0.6); }
