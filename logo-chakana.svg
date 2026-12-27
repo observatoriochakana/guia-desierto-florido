@@ -1,0 +1,31 @@
+<svg xmlns="http://w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4a2c18"/>
+      <stop offset="50%" stop-color="#2b170c"/>
+      <stop offset="100%" stop-color="#180c06"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fcd34d"/>
+      <stop offset="50%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="64" fill="url(#wood)" stroke="#d97706" stroke-width="12"/>
+  <rect x="24" y="24" width="464" height="464" rx="44" fill="none" stroke="#92400e" stroke-width="4" stroke-dasharray="18 8"/>
+  <!-- Chakana Andina -->
+  <path d="M216 96 h80 v40 h40 v40 h40 v80 h-40 v40 h-40 v40 h-80 v-40 h-40 v-40 h-40 v-80 h40 v-40 h40 z" fill="#3b1e0e" stroke="url(#gold)" stroke-width="7"/>
+  <circle cx="256" cy="216" r="26" fill="#180c06" stroke="#fcd34d" stroke-width="5"/>
+  <!-- Sol y Luna -->
+  <circle cx="400" cy="112" r="30" fill="url(#gold)"/>
+  <path d="M124 84 a34 34 0 1 0 26 54 a26 26 0 1 1 -26 -54 z" fill="url(#gold)"/>
+  <!-- Cruz del Sur -->
+  <circle cx="170" cy="92" r="4" fill="#fcd34d"/><circle cx="170" cy="132" r="4" fill="#fcd34d"/>
+  <circle cx="152" cy="110" r="4" fill="#fcd34d"/><circle cx="188" cy="110" r="4" fill="#fcd34d"/>
+  <!-- Flores del Desierto -->
+  <circle cx="256" cy="348" r="14" fill="#ec4899"/><circle cx="256" cy="348" r="5" fill="#facc15"/>
+  <circle cx="195" cy="360" r="11" fill="#facc15"/><circle cx="317" cy="360" r="11" fill="#ef4444"/>
+  <!-- Textos -->
+  <text x="256" y="422" text-anchor="middle" fill="url(#gold)" font-family="Georgia, serif" font-weight="bold" font-size="36" letter-spacing="2">DESIERTO FLORIDO</text>
+  <text x="256" y="458" text-anchor="middle" fill="#f4a261" font-family="sans-serif" font-weight="bold" font-size="16" letter-spacing="4">EDICIONES CHAKANA</text>
+</svg>
