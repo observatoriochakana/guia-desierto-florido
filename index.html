@@ -63,9 +63,6 @@
           <p class="subtitle">Flora silvestre del Desierto Florido, Coquimbo y Atacama</p>
           <div id="notebookStats" class="stats-box" style="margin-top:10px;padding:10px 14px;"></div>
         </div>
-        <div class="hero-btns" style="flex:0 1 auto;justify-content:flex-end;">
-          <button class="btn-tools-glow" onclick="openModal('modalHerramientas')">🧰 Herramientas de Campo (<span id="compareCount">0</span>)</button>
-        </div>
 
       </div>
 
@@ -80,6 +77,33 @@
             <button class="btn-panel" id="btnToggleFilters" onclick="toggleFiltersRack()">Mostrar filtros ▼</button>
           </div>
         </div>
+
+              <div class="filters-rack" style="margin-top:8px;">
+        <div class="rack-header">
+          <span class="filter-label">🧰 Herramientas de Campo (<span id="compareCount">0</span>)</span>
+          <button class="btn-tools-glow" id="btnToggleTools" style="padding:6px 14px;font-size:13px;" onclick="toggleToolsRack()">Mostrar herramientas ▼</button>
+        </div>
+        <div id="toolsBody" class="tools-grid collapsed" style="margin-top:12px;">
+          <button class="tool-card tc-orange" onclick="openUnifiedIdentifier('cam')">
+            <span class="tc-icon">📷</span><b>Identificar y Regla</b><span class="hint">Cámara en vivo, rasgos % y regla mm</span>
+          </button>
+          <button class="tool-card tc-yellow" onclick="openQuizModal()">
+            <span class="tc-icon">🎯</span><b>Entrenador Quiz</b><span class="hint">Pon a prueba tu ojo botánico</span>
+          </button>
+          <button class="tool-card tc-blue" onclick="openNearbyRadar()">
+            <span class="tc-icon">📡</span><b>Radar Cerca de mí</b><span class="hint">Distancia GPS y brújula de ladera</span>
+          </button>
+          <button class="tool-card tc-green" id="btnOfflineSync" onclick="downloadAllOffline()">
+            <span class="tc-icon">📥</span><b>Descargar Offline (78)</b><span class="hint">Guarda todas las fotos sin señal</span>
+          </button>
+          <button class="tool-card tc-pink" onclick="startGuidedTour()">
+            <span class="tc-icon">▶️</span><b>Ruta Guiada</b><span class="hint">Recorrido continuo por el catálogo</span>
+          </button>
+          <button class="tool-card tc-purple" onclick="openComparator()">
+            <span class="tc-icon">⚖️</span><b>Comparar Especies</b><span class="hint">Contrasta 2 o 3 plantas lado a lado</span>
+          </button>
+        </div>
+      </div>
 
         <div id="filtersBody" class="compact-grid collapsed">
           <div class="field-box">
@@ -541,35 +565,6 @@
         <div id="bankDetailsBox" class="collapsed" style="margin-top:8px;font-size:12px;color:var(--muted);line-height:1.5;background:var(--surface);padding:10px;border-radius:8px;">
           <b>Ediciones Chakana</b><br>Cuenta Vista / RUT • BancoEstado<br>Correo: <b>edicioneschakana@gmail.com</b><br><i>Envía tu comprobante para recibir tu clave al instante.</i>
         </div>
-      </div>
-    </div>
-  </div>
-
-    <!-- MODAL HERRAMIENTAS DE CAMPO -->
-  <div id="modalHerramientas" class="modal">
-    <div class="modal-box" style="max-width:580px;">
-      <button class="close-btn" onclick="closeModal('modalHerramientas')">✕</button>
-      <h3 class="modal-title">🧰 Herramientas de Campo</h3>
-      <p class="hint" style="margin-bottom:14px;">Selecciona una utilidad interactiva para explorar o medir en terreno:</p>
-      <div class="tools-grid">
-        <button class="tool-card tc-orange" onclick="closeModal('modalHerramientas');openUnifiedIdentifier('cam')">
-          <span class="tc-icon">📷</span><b>Identificar y Regla</b><span class="hint">Cámara en vivo, rasgos % y regla mm</span>
-        </button>
-        <button class="tool-card tc-yellow" onclick="closeModal('modalHerramientas');openQuizModal()">
-          <span class="tc-icon">🎯</span><b>Entrenador Quiz</b><span class="hint">Pon a prueba tu ojo botánico</span>
-        </button>
-        <button class="tool-card tc-blue" onclick="closeModal('modalHerramientas');openNearbyRadar()">
-          <span class="tc-icon">📡</span><b>Radar Cerca de mí</b><span class="hint">Distancia GPS y brújula de ladera</span>
-        </button>
-        <button class="tool-card tc-green" id="btnOfflineSync" onclick="downloadAllOffline()">
-          <span class="tc-icon">📥</span><b>Descargar Offline (78)</b><span class="hint">Guarda todas las fotos sin señal</span>
-        </button>
-        <button class="tool-card tc-pink" onclick="closeModal('modalHerramientas');startGuidedTour()">
-          <span class="tc-icon">▶️</span><b>Ruta Guiada</b><span class="hint">Recorrido continuo por el catálogo</span>
-        </button>
-        <button class="tool-card tc-purple" onclick="closeModal('modalHerramientas');openComparator()">
-          <span class="tc-icon">⚖️</span><b>Comparar Especies</b><span class="hint">Contrasta 2 o 3 plantas lado a lado</span>
-        </button>
       </div>
     </div>
   </div>

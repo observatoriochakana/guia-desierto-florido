@@ -912,6 +912,13 @@ function toggleFiltersRack() {
   btn.textContent = hidden ? 'Mostrar filtros ▼' : 'Ocultar filtros ▲';
 }
 
+function toggleToolsRack() {
+  const body = document.getElementById('toolsBody');
+  const btn = document.getElementById('btnToggleTools');
+  const hidden = body.classList.toggle('collapsed');
+  btn.textContent = hidden ? 'Mostrar herramientas ▼' : 'Ocultar herramientas ▲';
+}
+
 let rulerScale = Number(localStorage.getItem('df_ruler_scale') || 3.8);
 
 function renderRulerInto(targetId) {
