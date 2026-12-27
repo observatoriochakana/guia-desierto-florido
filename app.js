@@ -846,6 +846,17 @@ function openQuizModal() {
   nextQuizQuestion();
 }
 
+function nextQuizQuestion() {
+  const correct = speciesList[Math.floor(Math.random() * speciesList.length)];
+  const opts = [correct, ...speciesList.filter(x => x.id !== correct.id).sort(() => 0.5 - Math.random()).slice(0, 3)].sort(() => 0.5 - Math.random());
+  const pct = quizTotal ? Math.round((quizOk / quizTotal) * 100) : 0;
+  document.getElementById('quizImg').src = getSpeciesPhoto(correct);
+  document.getElementById('quizScore').textContent = `Aciertos: ${quizOk} / ${quizTotal} (${pct}%)`;
+  const vu = document.getElementById('quizVuFill');
+  if (vu) vu.style.width = pct + '%';
+  document.getElementById('quizOptions').innerHTML = opts.map(o => `<button class="btn-panel quiz-opt" data-id="${o.id}" style="text-align:left;" onclick="answerQuiz('${o.id}','${correct.id}')">${o.com} (<i>${o.sci}</i>)</button>`).join('');
+}
+
 function answerQuiz(sel, cor) {
   const btns = document.querySelectorAll('.quiz-opt');
   if (btns[0]?.disabled) return;
