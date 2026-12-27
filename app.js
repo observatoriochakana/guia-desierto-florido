@@ -896,21 +896,21 @@ let rulerScale = Number(localStorage.getItem('df_ruler_scale') || 3.8);
 function renderRulerInto(targetId) {
   let ticks = '';
   for (let i = 0; i < 100; i++) {
-    ticks += `<div class="ruler-tick ${i % 10 === 0 ? 'cm' : ''}">${i % 10 === 0 ? (i / 10) + 'cm' : ''}</div>`;
+    ticks += `<div class="ruler-tick ${i % 10 === 0 ? 'cm' : ''}" style="flex:1 1 1%;width:1%;padding:0;">${i % 10 === 0 ? (i / 10) + 'cm' : ''}</div>`;
   }
   const box = document.getElementById(targetId);
   if (!box) return;
   box.innerHTML = `
-    <p class="hint" style="margin-bottom:8px;">1. Calibra con una <b>tarjeta bancaria (85,6 mm)</b> o sube una foto tomada en terreno para medirla:</p>
+    <p class="hint" style="margin-bottom:8px;">1. Calibra con una <b>tarjeta bancaria (85,6 mm)</b> o sube una foto tomada en terreno:</p>
     <div style="display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap;">
       <span class="hint">Escala:</span>
-      <input type="range" min="2.2" max="6.5" step="0.05" value="${rulerScale}" oninput="updateRulerScale(this.value)" style="max-width:240px;" />
+      <input type="range" min="2.2" max="6.5" step="0.05" value="${rulerScale}" oninput="updateRulerScale(this.value)" style="max-width:220px;" />
       <label class="btn-panel" style="cursor:pointer;">📸 Foto a medir<input type="file" accept="image/*" onchange="loadRulerPhoto(event)" style="display:none;" /></label>
     </div>
     <div id="rulerPhotoWrap" style="position:relative;border-radius:10px;overflow:hidden;background:#120b08;">
-      <img id="rulerPhotoImg" style="display:none;width:100%;max-height:300px;object-fit:contain;" />
-      <div class="ruler-stage" style="padding:8px;">
-        <div id="rulerBar" class="ruler-calibrated" style="width:${Math.round(100 * rulerScale)}px;background:rgba(250,204,21,0.88);">
+      <img id="rulerPhotoImg" style="display:none;width:100%;max-height:340px;object-fit:contain;" />
+      <div id="rulerStageBox" class="ruler-stage" style="padding:8px;">
+        <div id="rulerBar" class="ruler-calibrated" style="width:${Math.round(100 * rulerScale)}px;padding-right:0 !important;background:rgba(250,204,21,0.82);">
           ${ticks}
           <div id="rulerCursor" class="ruler-cursor" style="left:25%;"></div>
         </div>
@@ -928,7 +928,9 @@ function loadRulerPhoto(e) {
   const img = document.getElementById('rulerPhotoImg');
   img.src = URL.createObjectURL(f);
   img.style.display = 'block';
-  showToast('📏 Desliza el medidor rojo sobre la flor en tu foto');
+  const stage = document.getElementById('rulerStageBox');
+  stage.style.cssText = 'position:absolute;bottom:10px;left:10px;right:10px;overflow-x:auto;';
+  showToast('📏 Desliza el medidor rojo directamente sobre la flor');
 }
 
 function updateRulerScale(val) {
