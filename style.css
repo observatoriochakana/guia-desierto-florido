@@ -350,16 +350,17 @@ body.tourist-mode .footer button,
 body.tourist-mode #btnOfflineSync { display: none !important; }
 
 @media (max-width: 768px) {
-  .topbar { padding: 10px 12px; gap: 8px; }
+  .topbar { padding: 10px 10px; gap: 8px; }
   .nav-links {
-    order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto;
-    padding-bottom: 4px; border-top: 1px solid var(--border); padding-top: 8px;
-    scrollbar-width: none;
+    order: 3; width: 100%; display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 4px; border-top: 1px solid var(--border); padding-top: 8px;
   }
-  .nav-links::-webkit-scrollbar { display: none; }
-  .nav-btn { white-space: nowrap; flex-shrink: 0; font-size: 13px; padding: 7px 11px; }
-  .top-actions { order: 2; width: 100%; justify-content: space-between; }
-  .top-actions button { flex: 1; text-align: center; padding: 7px 8px; font-size: 12px; }
+  .nav-btn {
+    width: 100%; text-align: center; font-size: 11px; padding: 7px 2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .top-actions { order: 2; width: 100%; justify-content: space-between; gap: 6px; }
+  .top-actions button { flex: 1; text-align: center; padding: 7px 6px; font-size: 11.5px; }
   .hero-btns { display: grid !important; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
   .hero-btns button { width: 100%; text-align: center; padding: 9px 8px; font-size: 12.5px; }
 }
