@@ -45,6 +45,7 @@
     </nav>
     <div class="top-actions">
       <span id="offlineBadge" class="status-pill online">● En línea</span>
+      <button class="btn-outline-accent" id="btnUnlockApp" onclick="openModal('modalLiberar')">🔒 Liberar App</button>
       <button class="btn-panel" onclick="toggleSunMode()" id="btnSun" title="Modo sol directo">☀️ Sol</button>
       <button class="btn-panel" onclick="toggleTouristMode()" id="btnTourist" title="Bloquear edición accidental">🛡️ Turista</button>
       <button class="btn-panel" onclick="forceAppUpdate()" title="Actualizar aplicación">🔄</button>
@@ -511,6 +512,40 @@
     <div class="modal-box">
       <button class="close-btn" onclick="closeModal('modalExtra')">✕</button>
       <div id="extraModalContent"></div>
+    </div>
+  </div>
+
+    <!-- MODAL LIBERAR ACCESO COMPLETO -->
+  <div id="modalLiberar" class="modal">
+    <div class="modal-box small" style="max-width:480px;">
+      <button class="close-btn" onclick="closeModal('modalLiberar')">✕</button>
+      <h3 class="modal-title" id="unlockTitle">🔒 Liberar Acceso Completo</h3>
+      <p class="hint" id="unlockSubtitle">Desbloquea las 78 especies, fotos HD y todas las herramientas offline.</p>
+
+      <div class="rack-group">
+        <span class="rack-tag">1. INGRESAR CLAVE DE ACCESO</span>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <input type="text" id="unlockKeyInput" placeholder="Escribe tu clave aquí..." onkeydown="if(event.key==='Enter')activateAppKey()" />
+          <button class="btn-primary" onclick="activateAppKey()">Liberar</button>
+        </div>
+        <button class="btn-outline-accent full" style="margin-top:8px;" onclick="requestUnlockKey()">✉️ ¿Ya realizaste tu aporte? Solicitar clave aquí</button>
+      </div>
+
+      <div class="rack-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="rack-tag" style="margin:0;">2. LIBERAR ACCESO COMPLETO</span>
+          <span class="status-pill online">$10.000 CLP</span>
+        </div>
+        <p class="hint" style="margin:8px 0;"><b>Pago único de por vida (sin mensualidades).</b> Tu clave sirve para todos tus dispositivos personales (teléfono, tablet y PC).</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <a class="btn-primary" style="text-align:center;text-decoration:none;" href="https://mpago.la/2GJCkKh" target="_blank">🇨🇱 Chile (Webpay / Banco)</a>
+          <a class="btn-outline-accent" style="text-align:center;text-decoration:none;" href="https://mpago.la/2GJCkKh" target="_blank">🌎 Extranjero (Tarjeta)</a>
+        </div>
+        <button class="btn-panel full" onclick="document.getElementById('bankDetailsBox').classList.toggle('collapsed')">🏛️ Ver datos para Transferencia Bancaria (App Banco)</button>
+        <div id="bankDetailsBox" class="collapsed" style="margin-top:8px;font-size:12px;color:var(--muted);line-height:1.5;background:var(--surface);padding:10px;border-radius:8px;">
+          <b>Ediciones Chakana</b><br>Cuenta Vista / RUT • BancoEstado<br>Correo: <b>edicioneschakana@gmail.com</b><br><i>Envía tu comprobante para recibir tu clave al instante.</i>
+        </div>
+      </div>
     </div>
   </div>
 

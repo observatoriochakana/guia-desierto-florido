@@ -238,6 +238,7 @@ async function initApp() {
   renderColorDots();
   renderLeafBar();
   populateFilters();
+  updateUnlockUI()
   renderCatalog();
   renderSightings();
   renderNotebook();
@@ -368,6 +369,9 @@ function highlightGlossary(text) {
 }
 
 function openSpecies(id) {
+    const globalIdx = speciesList.findIndex((x) => x.id === id);
+  if (!isAppUnlocked && globalIdx >= FREE_LIMIT) { openModal('modalLiberar'); return showToast('🔒 Ficha exclusiva de la versión liberada'); }
+
   const idx = filteredList.findIndex((x) => x.id === id);
   const s = idx >= 0 ? filteredList[idx] : speciesList.find((x) => x.id === id);
   if (!s) return;
@@ -1103,6 +1107,44 @@ function filterByEcoZone(zona) {
   document.getElementById('filterZona').value = zona;
   renderCatalog();
   showToast(`🗺️ Ecosistema seleccionado: ${zona}`);
+}
+
+const FREE_LIMIT = 12;
+const VALID_KEYS = ['CHAKANA2026', 'DESIERTO2026', 'FLORIDO78'];
+let isAppUnlocked = localStorage.getItem('df_unlocked_v1') === 'true';
+
+function updateUnlockUI() {
+  const btn = document.getElementById('btnUnlockApp');
+  if (btn) {
+    btn.textContent = isAppUnlocked ? '🔓 Liberada' : '🔒 Liberar App';
+    btn.className = isAppUnlocked ? 'btn-panel' : 'btn-outline-accent';
+  }
+  if (isAppUnlocked) {
+    const t = document.getElementById('unlockTitle');
+    const sub = document.getElementById('unlockSubtitle');
+    if (t) t.textContent = '🔓 Acceso Completo Activo';
+    if (sub) sub.textContent = 'Todas las 78 especies y herramientas están liberadas.';
+  }
+}
+
+function activateAppKey() {
+  const val = (document.getElementById('unlockKeyInput')?.value || '').trim().toUpperCase();
+  if (VALID_KEYS.includes(val)) {
+    isAppUnlocked = true;
+    localStorage.setItem('df_unlocked_v1', 'true');
+    updateUnlockUI();
+    renderCatalog();
+    closeModal('modalLiberar');
+    showToast('🎉 ¡Acceso Completo Liberado de por vida!');
+  } else {
+    showToast('❌ Clave no válida. Verifica o solicita tu clave.');
+  }
+}
+
+function requestUnlockKey() {
+  const subject = encodeURIComponent('Solicitud de Clave — Guía Desierto Florido');
+  const body = encodeURIComponent('Hola Ediciones Chakana,\n\nYa realicé mi aporte para liberar la Guía Desierto Florido. Adjunto mi comprobante para recibir mi clave de acceso.\n\nGracias.');
+  window.location.href = 'mailto:edicioneschakana@gmail.com' + '?subject=' + subject + '&body=' + body;
 }
 
 window.addEventListener('DOMContentLoaded', initApp);
