@@ -63,14 +63,10 @@
           <p class="subtitle">Flora silvestre del Desierto Florido, Coquimbo y Atacama</p>
           <div id="notebookStats" class="stats-box" style="margin-top:10px;padding:10px 14px;"></div>
         </div>
-        <div class="hero-btns" style="flex:1 1 480px;justify-content:flex-end;">
-          <button class="btn-primary" onclick="openUnifiedIdentifier('cam')">📷 Identificar</button>
-          <button class="btn-outline-accent" onclick="openQuizModal()">🎯 Quiz</button>
-          <button class="btn-outline-accent" onclick="openNearbyRadar()">📡 Cerca de mí</button>
-          <button class="btn-primary" onclick="downloadAllOffline()" id="btnOfflineSync">📥 Offline (78)</button>
-          <button class="btn-outline-accent" onclick="startGuidedTour()">▶️ Ruta</button>
-          <button id="btnCompareBar" class="btn-panel" onclick="openComparator()">⚖️ Comparar (<span id="compareCount">0</span>)</button>
+        <div class="hero-btns" style="flex:0 1 auto;justify-content:flex-end;">
+          <button class="btn-tools-glow" onclick="openModal('modalHerramientas')">🧰 Herramientas de Campo (<span id="compareCount">0</span>)</button>
         </div>
+
       </div>
 
       <div class="filters-rack">
@@ -164,8 +160,11 @@
         <div>
           <h2 class="page-title">Muro de Avistamientos</h2>
           <p class="subtitle">Reportes en terreno con GPS offline y nuevas especies descubiertas</p>
-        <div class="hero-btns" style="flex:0 1 auto;justify-content:flex-end;">
-          <button class="btn-tools-glow" onclick="openModal('modalHerramientas')">🧰 Herramientas de Campo (<span id="compareCount">0</span>)</button>
+        <div class="hero-btns">
+          <button class="btn-outline-accent" onclick="exportNotebookExcel()">📥 Bitácora (.xlsx)</button>
+          <button class="btn-panel" onclick="exportSightingsShare()">📤 Compartir Ruta (.json)</button>
+          <label class="btn-panel" style="cursor:pointer;">📥 Importar Ruta<input type="file" accept=".json" onchange="importSightingsShare(event)" style="display:none;" /></label>
+          <button class="btn-primary" onclick="openSightingFor('')">📍 Reportar especie no listada</button>
         </div>
 
       </div>
