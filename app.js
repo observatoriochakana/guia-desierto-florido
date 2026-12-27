@@ -723,6 +723,17 @@ function attachSwipe(elId, onLeft, onRight) {
   };
 }
 
+function filterCamMatches(color) {
+  const box = document.getElementById('camMatches');
+  if (!box) return;
+  const matches = speciesList.filter((s) => (s.colors || []).includes(color)).slice(0, 8);
+  box.innerHTML = matches.map((s) => `
+    <div class="card" onclick="closeCameraScanner();openSpecies('${s.id}')" style="cursor:pointer;">
+      <img src="${getSpeciesPhoto(s)}" style="width:100%;height:95px;object-fit:cover;" />
+      <div style="padding:6px;font-size:11px;"><b>${s.com}</b><br><i>${s.sci}</i></div>
+    </div>`).join('');
+}
+
 let camTimer = null;
 
 async function openCameraScanner() {
