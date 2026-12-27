@@ -724,8 +724,11 @@ function attachSwipe(elId, onLeft, onRight) {
 }
 
 let camTimer = null;
+
 async function openCameraScanner() {
   openModal('modalCamara');
+  if (camTimer) { clearInterval(camTimer); camTimer = null; }
+  if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
   const video = document.getElementById('cameraFeed');
   if (!video.parentElement.classList.contains('cam-wrap')) {
     const wrap = document.createElement('div');
@@ -734,14 +737,17 @@ async function openCameraScanner() {
     wrap.appendChild(video);
     wrap.insertAdjacentHTML('beforeend', '<div class="cam-crosshair"></div>');
   }
-  document.getElementById('camColorBar').innerHTML = `<span id="camDetectedLabel" class="filter-label">🎯 Detectando color...</span>` +
+  document.getElementById('camColorBar').innerHTML = `<span id="camDetectedLabel" class="filter-label">🎯 Elige o enfoca color:</span>` +
     FLOWER_COLORS.map((c) => `<button class="color-dot" style="background:${c.hex}" title="${c.name}" onclick="filterCamMatches('${c.name}')"></button>`).join('');
   filterCamMatches('Amarillo');
   try {
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     video.srcObject = camStream;
+    await video.play();
     startLiveColorDetector(video);
-  } catch (_) { showToast('📷 Activa el permiso de cámara para escanear en vivo'); }
+  } catch (_) {
+    document.getElementById('camDetectedLabel').textContent = '🎨 Toca un círculo de color para ver coincidencias:';
+  }
 }
 
 function startLiveColorDetector(video) {
@@ -878,21 +884,25 @@ let rulerScale = Number(localStorage.getItem('df_ruler_scale') || 3.8);
 
 function renderRulerInto(targetId) {
   let ticks = '';
-  for (let i = 0; i <= 100; i++) {
+  for (let i = 0; i < 100; i++) {
     ticks += `<div class="ruler-tick ${i % 10 === 0 ? 'cm' : ''}">${i % 10 === 0 ? (i / 10) + 'cm' : ''}</div>`;
   }
   const box = document.getElementById(targetId);
   if (!box) return;
   box.innerHTML = `
-    <p class="hint" style="margin-bottom:8px;">1. Calibra una sola vez apoyando una <b>tarjeta bancaria (85,6 mm)</b> o moneda de $100 (23,5 mm) sobre la regla amarilla:</p>
-    <div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
+    <p class="hint" style="margin-bottom:8px;">1. Calibra con una <b>tarjeta bancaria (85,6 mm)</b> o sube una foto tomada en terreno para medirla:</p>
+    <div style="display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap;">
       <span class="hint">Escala:</span>
-      <input type="range" min="2.2" max="6.5" step="0.05" value="${rulerScale}" oninput="updateRulerScale(this.value)" />
+      <input type="range" min="2.2" max="6.5" step="0.05" value="${rulerScale}" oninput="updateRulerScale(this.value)" style="max-width:240px;" />
+      <label class="btn-panel" style="cursor:pointer;">📸 Foto a medir<input type="file" accept="image/*" onchange="loadRulerPhoto(event)" style="display:none;" /></label>
     </div>
-    <div class="ruler-stage">
-      <div id="rulerBar" class="ruler-calibrated" style="width:${Math.round(100 * rulerScale)}px;">
-        ${ticks}
-        <div id="rulerCursor" class="ruler-cursor" style="left:${Math.round(25 * rulerScale)}px;"></div>
+    <div id="rulerPhotoWrap" style="position:relative;border-radius:10px;overflow:hidden;background:#120b08;">
+      <img id="rulerPhotoImg" style="display:none;width:100%;max-height:300px;object-fit:contain;" />
+      <div class="ruler-stage" style="padding:8px;">
+        <div id="rulerBar" class="ruler-calibrated" style="width:${Math.round(100 * rulerScale)}px;background:rgba(250,204,21,0.88);">
+          ${ticks}
+          <div id="rulerCursor" class="ruler-cursor" style="left:25%;"></div>
+        </div>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
@@ -902,15 +912,22 @@ function renderRulerInto(targetId) {
     </div>`;
 }
 
+function loadRulerPhoto(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const img = document.getElementById('rulerPhotoImg');
+  img.src = URL.createObjectURL(f);
+  img.style.display = 'block';
+  showToast('📏 Desliza el medidor rojo sobre la flor en tu foto');
+}
+
 function updateRulerScale(val) {
   rulerScale = Number(val);
   localStorage.setItem('df_ruler_scale', rulerScale);
   document.getElementById('rulerBar').style.width = Math.round(100 * rulerScale) + 'px';
-  moveRulerCursor(document.getElementById('rulerMeasureInput').value);
 }
 
 function moveRulerCursor(mm) {
-  document.getElementById('rulerCursor').style.left = Math.round(mm * rulerScale) + 'px';
+  document.getElementById('rulerCursor').style.left = mm + '%';
   document.getElementById('rulerReadout').textContent = `${mm} mm`;
 }
 
