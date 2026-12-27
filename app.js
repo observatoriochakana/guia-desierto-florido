@@ -1082,4 +1082,27 @@ function setSortMode(mode) {
   renderCatalog();
 }
 
+function toggleTouristMode() {
+  const active = document.body.classList.toggle('tourist-mode');
+  document.getElementById('btnTourist').classList.toggle('active', active);
+  showToast(active ? '🛡️ Modo Turista activo (edición bloqueada)' : '🔓 Modo Explorador completo activo');
+}
+
+function filterByPhenology(sub) {
+  switchTab('catalogo');
+  activeCategory = 'Todas';
+  setSubcategory(sub);
+  showToast(`📅 Mostrando flora de etapa: ${sub}`);
+}
+
+function filterByEcoZone(zona) {
+  switchTab('catalogo');
+  activeCategory = 'Todas';
+  activeSubcategory = 'Todas';
+  populateFilters();
+  document.getElementById('filterZona').value = zona;
+  renderCatalog();
+  showToast(`🗺️ Ecosistema seleccionado: ${zona}`);
+}
+
 window.addEventListener('DOMContentLoaded', initApp);

@@ -36,10 +36,12 @@
 
     <div class="top-actions">
       <span id="offlineBadge" class="status-pill online">● En línea</span>
-      <button class="btn-panel" onclick="toggleSunMode()" id="btnSun" title="Modo alto contraste para sol directo">☀️ Sol</button>
+      <button class="btn-panel" onclick="toggleSunMode()" id="btnSun" title="Modo sol directo">☀️ Sol</button>
+      <button class="btn-panel" onclick="toggleTouristMode()" id="btnTourist" title="Bloquear edición accidental">🛡️ Turista</button>
       <button class="btn-panel" onclick="forceAppUpdate()" title="Actualizar aplicación">🔄</button>
       <button class="btn-primary" onclick="openModal('modalAvistamiento')">📍 Reportar</button>
     </div>
+
   </header>
 
   <main class="container">
@@ -169,6 +171,39 @@
     <section id="view-guia" class="view">
       <h2 class="page-title">Sobre el Desierto Florido y Glosario</h2>
       <p class="subtitle">Fenología, conservación en terreno y diccionario botánico ilustrado</p>
+
+            <div class="info-card" style="margin:14px 0;">
+        <h3 style="color:var(--accent);font-size:17px;">📅 Calendario Fenológico del Desierto Florido (Toca una etapa para filtrar)</h3>
+        <div class="pheno-grid">
+          <button class="pheno-card" onclick="filterByPhenology('Bulbosa / Geófita')">
+            <b>1. Agosto — Septiembre</b><br><span class="hint">Despertar de Bulbos y Geófitas (Añañucas, Huillis, Celestinas)</span>
+          </button>
+          <button class="pheno-card" onclick="filterByPhenology('Anual')">
+            <b>2. Septiembre — Octubre</b><br><span class="hint">Explosión Masiva de Hierbas Anuales (Patas de guanaco, Suspiros)</span>
+          </button>
+          <button class="pheno-card" onclick="filterByPhenology('Cactus')">
+            <b>3. Noviembre — Diciembre</b><br><span class="hint">Floración Tardía de Arbustos y Cactáceas (Copiapoas, Quisquitos)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="info-card" style="margin-bottom:16px;">
+        <h3 style="color:var(--accent);font-size:17px;">🗺️ 4 Pisos Ecológicos del Norte Chico (Toca un ecosistema)</h3>
+        <div class="eco-zones-grid">
+          <button class="pheno-card" onclick="filterByEcoZone('Costa / Dunas')">
+            <b>🌊 Dunas y Borde Costero</b><br><span class="hint">Camanchaca, salinidad y suelos arenosos (Llanos de Challe, Totoral, Punta de Choros)</span>
+          </button>
+          <button class="pheno-card" onclick="filterByEcoZone('Llanos / Quebradas')">
+            <b>🏜️ Llanos Interiores</b><br><span class="hint">Planicies abiertas cubiertas de mantos multicolores (Freirina, Vallenar)</span>
+          </button>
+          <button class="pheno-card" onclick="filterByEcoZone('Llanos / Quebradas')">
+            <b>⛰️ Quebradas Áridas</b><br><span class="hint">Refugios de humedad con arbustos leñosos (Alcaparras, Carbonillos, Pacul)</span>
+          </button>
+          <button class="pheno-card" onclick="filterByEcoZone('Cordillera / Altura')">
+            <b>🏔️ Precordillera y Valle de Elqui</b><br><span class="hint">Laderas secas y altura (Paihuano, Sandillones, Lirios de cordillera)</span>
+          </button>
+        </div>
+      </div>
 
       <div class="info-grid" style="align-items:start;">
         <div class="info-text" style="display:flex;flex-direction:column;gap:14px;">
