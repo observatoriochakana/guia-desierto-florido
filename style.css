@@ -366,3 +366,27 @@ body.tourist-mode #btnOfflineSync { display: none !important; }
 }
 
 .collapsed { display: none !important; }
+
+.btn-tools-glow {
+  background: linear-gradient(135deg, #e05a47 0%, #d97706 100%); color: #fff; border: 1px solid #facc15;
+  padding: 11px 18px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer;
+  box-shadow: 0 0 18px rgba(244, 162, 97, 0.4); transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-tools-glow:hover { transform: translateY(-2px); box-shadow: 0 0 26px rgba(250, 204, 21, 0.65); }
+
+.tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .tools-grid { grid-template-columns: 1fr; } }
+.tool-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
+  background: linear-gradient(145deg, #2a1b14 0%, #18100c 100%); color: var(--text);
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.tool-card:hover { transform: translateY(-3px); }
+.tc-icon { font-size: 22px; margin-bottom: 2px; }
+.tc-orange:hover { border-color: #fb923c; box-shadow: 0 0 18px rgba(251, 146, 60, 0.35); }
+.tc-yellow:hover { border-color: #facc15; box-shadow: 0 0 18px rgba(250, 204, 21, 0.35); }
+.tc-blue:hover { border-color: #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.35); }
+.tc-green:hover { border-color: #4ade80; box-shadow: 0 0 18px rgba(74, 222, 128, 0.35); }
+.tc-pink:hover { border-color: #f472b6; box-shadow: 0 0 18px rgba(244, 114, 182, 0.35); }
+.tc-purple:hover { border-color: #c084fc; box-shadow: 0 0 18px rgba(192, 132, 252, 0.35); }
