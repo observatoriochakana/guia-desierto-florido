@@ -299,3 +299,35 @@ body.sun-mode .gloss-badge { color: #b83725; }
 .field-box { display: flex; flex-direction: column; gap: 4px; }
 @media (max-width: 900px) { .compact-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .compact-grid { grid-template-columns: 1fr 1fr; gap: 8px; } }
+
+.filters-rack {
+  background: linear-gradient(145deg, #2a1b14 0%, #1d130e 100%) !important;
+  border: 1px solid rgba(244, 162, 97, 0.35) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.field-box {
+  background: rgba(18, 11, 8, 0.55); padding: 8px 10px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07); transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field-box:hover, .field-box:focus-within {
+  border-color: #f4a261; box-shadow: 0 0 14px rgba(244, 162, 97, 0.22);
+}
+.field-box:nth-child(1) .rack-tag { color: #fb923c; }
+.field-box:nth-child(2) .rack-tag { color: #facc15; }
+.field-box:nth-child(3) .rack-tag { color: #f472b6; }
+.field-box:nth-child(4) .rack-tag { color: #4ade80; }
+.field-box:nth-child(5) .rack-tag { color: #38bdf8; }
+.field-box:nth-child(6) .rack-tag { color: #c084fc; }
+.field-box:nth-child(7) .rack-tag { color: #f87171; }
+.field-box:nth-child(8) .rack-tag { color: #fbbf24; }
+.field-box select, .field-box input {
+  background: #140d09; border: 1px solid rgba(244, 162, 97, 0.25); font-weight: 600;
+}
+.progress-fill {
+  background: linear-gradient(90deg, #e05a47 0%, #f4a261 50%, #facc15 100%) !important;
+  box-shadow: 0 0 12px rgba(244, 162, 97, 0.55);
+}
+.card:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 12px 28px rgba(224, 90, 71, 0.25);
+}
