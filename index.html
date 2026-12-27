@@ -27,13 +27,13 @@
       <h1>Desierto Florido</h1>
     </div>
 
-        <nav class="nav-links">
+    <nav class="nav-links">
       <button class="nav-btn active" data-tab="catalogo" onclick="switchTab('catalogo')">Catálogo</button>
       <button class="nav-btn" data-tab="avistamientos" onclick="switchTab('avistamientos')">Avistamientos</button>
+      <button class="nav-btn" data-tab="manual" onclick="switchTab('manual')">📘 Manual</button>
       <button class="nav-btn" data-tab="guia" onclick="switchTab('guia')">La Guía</button>
       <button class="nav-btn" data-tab="bibliografia" onclick="switchTab('bibliografia')">📚 Bibliografía</button>
     </nav>
-
     <div class="top-actions">
       <span id="offlineBadge" class="status-pill online">● En línea</span>
       <button class="btn-panel" onclick="toggleSunMode()" id="btnSun" title="Modo sol directo">☀️ Sol</button>
@@ -165,6 +165,51 @@
             <div id="sightingsMap" style="height:360px;border-radius:14px;border:1px solid var(--border);margin:14px 0;z-index:1;"></div>
       <div id="sightingsList" class="sightings-grid"></div>
 
+    </section>
+
+        <!-- VISTA MANUAL DE USUARIO -->
+    <section id="view-manual" class="view">
+      <h2 class="page-title">📘 Manual de Usuario</h2>
+      <p class="subtitle">Guía rápida para explorar, identificar y registrar flora 100% sin internet</p>
+
+      <div class="info-grid" style="align-items:start;">
+        <div class="info-card">
+          <h4>1. Uso 100% Offline (Sin Señal en Terreno)</h4>
+          <ul>
+            <li><b>Antes de salir:</b> Conéctate a Wi-Fi y presiona <b>📥 Offline (78)</b> en el Catálogo para guardar todas las fotografías en tu teléfono.</li>
+            <li><b>Instalar como App:</b> En Android toca <i>Menú (⋮) → Instalar aplicación</i>. En iPhone toca <i>Compartir → Agregar a inicio</i>.</li>
+            <li><b>Modo Sol (☀️ Sol):</b> Actívalo bajo luz solar directa para cambiar a pantalla clara de alto contraste.</li>
+            <li><b>Modo Turista (🛡️ Turista):</b> Bloquea los botones de edición cuando prestas el dispositivo a pasajeros o estudiantes.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h4>2. Cómo Identificar una Planta</h4>
+          <ul>
+            <li><b>📷 Identificador / Escáner:</b> Apunta la cámara al centro de la flor para detectar su color automáticamente, o usa <i>Identificador por Rasgos</i> para calcular el <b>% de coincidencia</b>.</li>
+            <li><b>📏 Regla Botánica:</b> Dentro de <i>Identificar</i>, calibra la escala con una tarjeta bancaria (85,6 mm) o sube una foto tomada en terreno para medir flores y espinas en milímetros.</li>
+            <li><b>🎛️ Rack de Filtros y Vista Lista:</b> Filtra por categoría, origen, color, hoja o estado de conservación, y usa <b>📋 Vista Lista Rápida</b> para marcar especies mientras caminas.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h4>3. Fichas Botánicas y Comparador</h4>
+          <ul>
+            <li><b>Navegación y Zoom:</b> Toca cualquier fotografía dentro de una ficha para ampliarla con lupa, y desliza el dedo (o usa <i>◀ Anterior / Siguiente ▶</i>) para recorrerlas.</li>
+            <li><b>🔊 Escuchar y 📸 Post IG/WA:</b> Escucha la descripción en voz alta sin internet o descarga una tarjeta lista para compartir en redes sociales.</li>
+            <li><b>⚖️ Comparar:</b> Marca <i>+ Comparar</i> en 2 o 3 plantas parecidas para verlas lado a lado.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h4>4. Avistamientos GPS y Ruta Grupal</h4>
+          <ul>
+            <li><b>📍 Reportar:</b> Registra especies encontradas (incluso plantas nuevas no listadas) guardando coordenadas GPS offline y fotografía.</li>
+            <li><b>📤 Compartir e Importar Ruta:</b> En <i>Avistamientos</i> puedes exportar tu ruta en archivo <b>.json</b> para compartir tus puntos en el mapa con otros viajeros o descargar tu bitácora en <b>Excel (.xlsx)</b>.</li>
+            <li><b>🎯 Quiz y 📡 Cerca de mí:</b> Practica identificando especies con el Entrenador Botánico o revisa la distancia GPS y orientación de ladera (Norte/Sur) hacia los sectores floridos.</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <!-- VISTA 4: SOBRE EL DESIERTO FLORIDO Y GLOSARIO -->
