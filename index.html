@@ -77,11 +77,11 @@
               <input type="checkbox" id="filterThreat" onchange="renderCatalog()" />
               <span>⚠️ Solo amenazadas (EN / VU)</span>
             </label>
-            <button class="btn-panel" id="btnToggleFilters" onclick="toggleFiltersRack()">Ocultar ▲</button>
+            <button class="btn-panel" id="btnToggleFilters" onclick="toggleFiltersRack()">Mostrar filtros ▼</button>
           </div>
         </div>
 
-        <div id="filtersBody" class="compact-grid">
+        <div id="filtersBody" class="compact-grid collapsed">
           <div class="field-box">
             <label class="rack-tag">Categoría</label>
             <select id="selectCat" onchange="setCategory(this.value)"></select>
